@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Direct vs Regular Mutual Fund Calculator — India | Vatayan Labs</title>
+<meta name="description" content="How much does a Regular mutual fund plan cost you versus Direct? See the gap from 1 to 50 years across 24 popular Indian funds, test switching claims, and check the tax cost of moving.">
+<link rel="canonical" href="https://vatayanlabs.com/tools/direct-vs-regular/">
+
+<!-- Open Graph. Keep this block at the top of the head, above the
+     analytics scripts and any inline style: link crawlers read only the
+     first few KB, and WhatsApp needs the image dimensions declared. -->
+<meta property="og:site_name" content="Vatayan Labs">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vatayanlabs.com/tools/direct-vs-regular/">
+<meta property="og:title" content="Direct vs Regular: what the 1% commission really costs">
+<meta property="og:description" content="How much does a Regular mutual fund plan cost you versus Direct? See the gap from 1 to 50 years across 24 popular Indian funds, test switching claims, and check the tax cost of moving.">
+<meta property="og:image" content="https://vatayanlabs.com/assets/og/og-direct-vs-regular.png">
+<meta property="og:image:secure_url" content="https://vatayanlabs.com/assets/og/og-direct-vs-regular.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Direct vs Regular: what the 1% commission really costs">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Direct vs Regular: what the 1% commission really costs">
+<meta name="twitter:description" content="How much does a Regular mutual fund plan cost you versus Direct? See the gap from 1 to 50 years across 24 popular Indian funds, test switching claims, and check the tax cost of moving.">
+<meta name="twitter:image" content="https://vatayanlabs.com/assets/og/og-direct-vs-regular.png">
+<meta name="twitter:image:alt" content="Direct vs Regular: what the 1% commission really costs">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-E0WLCFVLDX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-E0WLCFVLDX');
+</script>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xoi9afzxww");
+</script>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/logo-badge.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="alternate" type="application/rss+xml" title="Vatayan Labs" href="/feed.xml">
+<style>
+/* ── Direct vs Regular — page-local styles (site tokens from /assets/site.css) ── */
+.dvr{max-width:1240px}
+.dvr *{min-width:0}
+.dvr{--d:var(--blue);--r:var(--red);--f:var(--teal);--gapfill:rgba(220,38,38,.10)}
+.dvr-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:26px;align-items:start;margin-top:26px}
+.dvr-panel{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:18px;display:grid;gap:12px;position:sticky;top:20px}
+.dvr-panel h2{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.dvr label{display:grid;gap:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
+.dvr input,.dvr select{font:500 15px Inter,sans-serif;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:9px;padding:8px 10px;min-height:42px;width:100%}
+.dvr input:focus,.dvr select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.14)}
+.dvr input[type=range]{padding:0;border:0;box-shadow:none;accent-color:var(--blue);background:none}
+.dvr button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.dvr-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dvr-hint{font-size:12px;color:var(--text-muted)}
+.dvr-card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+.dvr-res{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:end;margin-bottom:12px}
+.dvr-res .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted)}
+.dvr-big{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-1.5px;line-height:1.05;color:var(--r);white-space:nowrap}
+.dvr-sub{font-size:14px;color:var(--text-mid);max-width:42ch}
+.dvr-seg{display:flex;flex-wrap:wrap;gap:6px}
+.dvr-seg button{font:600 12.5px Inter,sans-serif;color:var(--text-mid);background:#fff;border:1px solid var(--border);border-radius:999px;padding:7px 13px;min-height:36px;cursor:pointer}
+.dvr-seg button:hover{border-color:var(--blue);color:var(--blue)}
+.dvr-seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dvr-fig{position:relative;min-height:360px;margin-top:10px}.dvr-fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.dvr-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:var(--shadow-md);display:none;white-space:nowrap;z-index:2}
+.dvr-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--text-muted);margin-top:8px;align-items:center}
+.dvr-sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.dvr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px}
+.dvr-kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:13px 15px}
+.dvr-kpi b{display:block;font-size:20px;font-weight:800;letter-spacing:-.4px;line-height:1.25}.dvr-kpi span{font-size:12px;color:var(--text-muted)}
+.dvr-insight{margin-top:16px;padding:16px 20px 16px 38px;border-left:4px solid var(--navy)}
+.dvr-insight li{margin:5px 0;color:var(--text-mid);font-size:14.5px}
+.dvr-metro{list-style:none;margin-top:18px;position:relative}
+.dvr-metro::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:8px;border-radius:4px;background:var(--r)}
+.dvr-st{position:relative;display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.3fr);gap:4px 18px;align-items:center;padding:9px 0 9px 48px}
+.dvr-st::before{content:"";position:absolute;left:5px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:#fff;border:5px solid var(--navy)}
+.dvr-st.on::before{width:30px;height:30px;left:2px;margin-top:-15px;border-width:7px}
+.dvr-st .yr{font-weight:800;font-size:16px}.dvr-st .g{font-weight:800;font-size:20px;color:var(--r);white-space:nowrap}
+.dvr-st .meta{font-size:12.5px;color:var(--text-muted)}
+.dvr-bar{display:block;height:9px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:4px}.dvr-bar i{display:block;height:100%;background:var(--r);border-radius:5px}
+.dvr-board{display:grid;gap:2px;margin-top:14px}
+.dvr-row{display:grid;grid-template-columns:minmax(0,1.6fr) 90px minmax(0,2fr) 120px;gap:12px;align-items:center;padding:9px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:none;text-align:left;font:400 14px Inter,sans-serif;color:var(--text);min-height:50px;width:100%}
+.dvr-row:hover{background:var(--bg)}.dvr-row.on{border-color:var(--blue);background:#eff6ff}
+.dvr-row .n{font-weight:600}.dvr-row .c{font-size:12px;color:var(--text-muted)}.dvr-row .v{text-align:right;font-weight:700;white-space:nowrap}
+.dvr-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.dvr-cards .dvr-card{display:grid;gap:12px;align-content:start}
+.dvr-cards h3{font-size:16px;font-weight:700}
+.dvr-out{display:grid;gap:7px;border-top:1px solid var(--border);padding-top:12px}
+.dvr-ln{display:flex;justify-content:space-between;gap:12px;font-size:14px}.dvr-ln b{white-space:nowrap}
+.dvr-verdict{font-weight:700;font-size:15px}
+.dvr table{border-collapse:collapse;width:100%;font-size:13px}.dvr th,.dvr td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}.dvr th:first-child,.dvr td:first-child{text-align:left}
+.dvr th{color:var(--text-muted);font-weight:600}
+.dvr-scroll{overflow-x:auto}
+.dvr details{margin-top:12px}.dvr summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.dvr-prose p{font-size:14px;color:var(--text-mid);margin-top:10px;max-width:80ch}
+@media(max-width:1080px){.dvr-layout{grid-template-columns:1fr}.dvr-panel{position:static;order:2}}
+@media(max-width:760px){.dvr-cards{grid-template-columns:1fr}}
+@media(max-width:600px){.dvr-st{grid-template-columns:1fr;padding-left:44px}.dvr-row{grid-template-columns:minmax(0,1fr) 110px}.dvr-row .bw,.dvr-row .td{display:none}.dvr-fig{min-height:300px}}
+@media(prefers-reduced-motion:no-preference){.dvr-bar i{transition:width .4s ease}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Direct vs Regular Mutual Fund Calculator — India",
+      "url": "https://vatayanlabs.com/tools/direct-vs-regular/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any modern browser",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+      "description": "Compares the Direct and Regular plans of the same Indian mutual fund. Grows a SIP with annual step-up and an optional lump sum at the gross return minus each plan's expense ratio, and reports the corpus gap from 1 to 50 years, the commission paid, the gap after LTCG and in today's money, and the larger SIP Regular would need to match Direct. Covers 24 popular funds across flexi, large, mid, small cap, ELSS, index, hybrid and corporate bond categories, plus a claim checker and a switch-now tax analysis.",
+      "author": { "@type": "Person", "name": "Manu Vatayan Jha", "url": "https://vatayanlabs.com/about/" },
+      "publisher": { "@id": "https://vatayanlabs.com/#org" },
+      "isAccessibleForFree": true
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://vatayanlabs.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://vatayanlabs.com/tools/" },
+        { "@type": "ListItem", "position": 3, "name": "Direct vs Regular", "item": "https://vatayanlabs.com/tools/direct-vs-regular/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between Direct and Regular mutual fund plans?",
+          "acceptedAnswer": { "@type": "Answer", "text": "They hold the same portfolio and are run by the same manager. A Regular plan carries a higher expense ratio because it pays a trail commission to the distributor who sold it; a Direct plan, bought from the AMC or a direct platform, does not. The difference, typically 0.5% to 1% a year for equity funds, comes straight out of your returns." }
+        },
+        {
+          "@type": "Question",
+          "name": "How much does a Regular plan cost over 20 or 30 years?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Far more than the yearly percentage suggests, because the commission also stops compounding. On a 25,000 rupee monthly SIP stepped up 10% a year in a flexi cap fund with a 0.72% expense gap, Regular ends up roughly 10% smaller after 30 years, a gap of over 2 crore. Most of that gap builds up in the last few years." }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I switch my existing Regular plan to Direct?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Switching is a redemption, so it triggers capital gains tax and, within a year, an exit load. For long-term equity holdings the saving usually repays the tax within a year or two, because staying in Regular defers the same tax rather than avoiding it. Switching in tranches across financial years uses the 1.25 lakh rupee LTCG exemption each year. New SIPs can start in Direct immediately." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a class="site-brand" href="/">
+      <img class="site-logo" src="/assets/logo-badge.png" alt="" width="34" height="34">
+      <span>
+        <span class="site-brand-name">Vatayan Labs</span>
+        <span class="site-brand-tag">A window into how India moves money</span>
+      </span>
+    </a>
+    <div class="site-links">
+      <a href="/dashboards/">Dashboards</a>
+      <a href="/sectors/">Sectors</a>
+      <a href="/ai/">AI</a>
+      <a href="/mutual-funds/">Mutual Funds</a>
+      <a href="/newsletter/">Newsletter</a>
+      <a href="/tools/" class="active">Tools</a>
+      <a href="/downloads/">Downloads</a>
+      <a href="/about/">About</a>
+    </div>
+  </div>
+</nav>
+<main class="page dvr">
+
+  <div class="breadcrumbs"><a href="/">Home</a> &rsaquo; <a href="/tools/">Tools</a> &rsaquo; Direct vs Regular</div>
+
+  <header class="article-head" style="max-width:840px">
+    <div class="article-kicker">Calculator · Mutual Funds · Expense ratio</div>
+    <h1 id="title">The quiet 1% that costs you lakhs</h1>
+    <p class="article-subtitle">Same fund, same manager, same stocks. The only difference between a Direct and a Regular plan is the distributor's commission, built into the expense ratio. Pick a fund, set your SIP, and see what that small yearly difference does over 1 to 50 years.</p>
+  </header>
+
+  <div class="dvr-layout">
+    <form class="dvr-panel" id="ctl" onsubmit="return false">
+      <h2>Your inputs</h2>
+      <label>Fund category<select id="cat"></select></label>
+      <label>Fund<select id="fund"></select></label>
+      <div class="dvr-two"><label>Direct TER %<input id="td" type="number" step="0.01" min="0" max="3"></label><label>Regular TER %<input id="tr" type="number" step="0.01" min="0" max="3"></label></div>
+      <label>Gross return % a year<input id="g" type="number" step="0.5" min="0" max="30"></label>
+      <div class="dvr-two"><label>Monthly SIP ₹<input id="sip" type="number" step="1000" min="0"></label><label>Step-up % a year<input id="step" type="number" step="1" min="0" max="50"></label></div>
+      <label>One-time lump sum ₹<input id="lump" type="number" step="10000" min="0"></label>
+      <label>Horizon: <b id="hv" style="color:var(--text);text-transform:none;letter-spacing:0;font-size:14px"></b><input id="h" type="range" min="1" max="50" step="1"></label>
+      <div class="dvr-two"><label>Inflation %<input id="inf" type="number" step="0.5" min="0" max="15"></label><label>Adviser fee ₹/yr<input id="fee" type="number" step="1000" min="0"></label></div>
+      <p class="dvr-hint">Expense ratios are indicative and editable. The adviser fee is optional: set it to compare Direct plus a SEBI-registered fee-only adviser.</p>
+    </form>
+
+    <div>
+      <div class="dvr-card">
+        <div class="dvr-res">
+          <div><div class="lbl">Regular plan costs you</div><div class="dvr-big" id="gapBig"></div></div>
+          <p class="dvr-sub" id="gapSub"></p>
+        </div>
+        <div class="dvr-seg" role="group" aria-label="Chart scale"><button type="button" id="lin" aria-pressed="true">Linear</button><button type="button" id="log" aria-pressed="false">Log scale</button></div>
+        <div class="dvr-fig"><svg id="chart" role="img" aria-label="Corpus over time, Direct vs Regular"></svg><div class="dvr-tip" id="tip"></div></div>
+        <div class="dvr-leg"><span><i class="dvr-sw" style="background:var(--d)"></i>Direct</span><span><i class="dvr-sw" style="background:var(--r)"></i>Regular</span><span id="legF"><i class="dvr-sw" style="background:var(--f)"></i>Direct + adviser fee</span><span><i class="dvr-sw" style="background:var(--text-faint);height:2px"></i>Amount invested</span><span><i class="dvr-sw" style="background:var(--gapfill);height:10px"></i>The gap</span></div>
+      </div>
+      <div class="dvr-kpis" id="kpis"></div>
+      <ul class="dvr-card dvr-insight" id="insight"></ul>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-label">Across horizons</div>
+    <h2>Stop by stop: 1 to 50 years</h2>
+    <p>The gap is small early and huge late. Every station uses your inputs above; the horizon you picked is the bigger station.</p>
+    <div class="dvr-card"><ol class="dvr-metro" id="metro"></ol></div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Across funds</div>
+    <h2>Same SIP, 24 popular funds</h2>
+    <p id="boardLede"></p>
+    <div class="dvr-card">
+      <div class="dvr-seg" id="boardCats" role="group" aria-label="Filter category"></div>
+      <div class="dvr-board" id="board"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Already in Regular?</div>
+    <h2>Two checks before you act</h2>
+    <p>The first tests a claim like "switching saves me ₹50 lakh in 10 years". The second asks whether switching today is worth the tax you pay to do it. Both use the fund selected above.</p>
+    <div class="dvr-cards">
+      <div class="dvr-card">
+        <h3>Claim checker</h3>
+        <div class="dvr-two"><label>Regular corpus today ₹<input id="cV" type="number" step="100000" min="0"></label><label>Gap vs Direct today ₹<input id="cG" type="number" step="10000" min="0"></label></div>
+        <div class="dvr-two"><label>Monthly SIP ahead ₹<input id="cS" type="number" step="1000" min="0"></label><label>Years ahead<input id="cN" type="number" step="1" min="1" max="40"></label></div>
+        <label>Claimed gap after those years ₹<input id="cC" type="number" step="100000" min="0"></label>
+        <div class="dvr-out" id="cOut"></div>
+      </div>
+      <div class="dvr-card">
+        <h3>Should I switch now?</h3>
+        <div class="dvr-two"><label>Current value ₹<input id="sV" type="number" step="100000" min="0"></label><label>Amount invested ₹<input id="sC" type="number" step="100000" min="0"></label></div>
+        <div class="dvr-two"><label>Holding period<select id="sH"><option value="1">More than 1 year</option><option value="0">Under 1 year</option></select></label><label>Years you'll stay<input id="sN" type="number" step="1" min="1" max="40"></label></div>
+        <div class="dvr-out" id="sOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Workings</div>
+    <h2>Every number, and how it was made</h2>
+    <div class="dvr-card">
+      <details><summary>Year-by-year table for your horizon</summary>
+        <p style="margin:8px 0"><span class="dvr-seg"><button type="button" id="copy">Copy as CSV</button></span> <span class="dvr-hint" id="copied"></span></p>
+        <div class="dvr-scroll"><table id="tbl"></table></div>
+      </details>
+      <details open><summary>Method, assumptions and what this does not model</summary>
+        <div class="dvr-prose">
+          <p>Monthly SIP at the start of each month, stepped up once a year. Each plan grows at the gross return minus its own expense ratio (TER), compounded monthly. TER is charged daily inside the NAV, which is exactly how the difference shows up in your returns. "Commission paid" adds up the TER difference times the Regular corpus each month; the gap is larger than that because every rupee paid out also stops compounding.</p>
+          <p>Post-tax figures assume one redemption at the end: equity funds pay 12.5% LTCG on gains above ₹1.25 lakh; debt funds bought after April 2023 are taxed at your slab, assumed 30% here. Harvesting ₹1.25 lakh of gains every year would lower tax for both plans. The switch check uses 20% STCG and a 1% exit load for holdings under a year. ELSS units are locked for 3 years and cannot be switched before that. Tax rates as of Budget 2024; verify against the current year.</p>
+          <p>Expense ratios are indicative figures for late 2025 and change every month. Check the current TER on the AMC website or AMFI before relying on a number, and edit the fields above. Gross returns are assumptions per category, not forecasts or past performance. Fund names are used only to pull typical expense ratios.</p>
+          <p>Not modelled: market volatility (both plans hold identical portfolios, so it does not change the ranking), exit loads on routine redemptions, and the value of advice. A Regular plan pays a distributor for service. If that person genuinely stops you selling in a crash, that can be worth more than the fee. This tool shows the price; you decide whether the service is worth it. Personal research, not investment advice.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <div class="section" style="max-width:760px;margin-top:36px">
+    <div class="section-label">Related</div>
+    <a class="card" href="/mutual-funds/overlap/">
+      <span class="card-kicker">Free tool · Mutual Funds</span>
+      <h3>Do your mutual funds own the same stocks?</h3>
+      <p>Once your SIPs are in Direct, the next leak is paying two expense ratios for the same portfolio. Compare any two of 55 funds stock by stock.</p>
+    </a>
+  </div>
+
+  <noscript><p class="dvr-hint">This calculator needs JavaScript to run. The method section above describes exactly what it computes.</p></noscript>
+
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="subscribe-bar">
+      <div>
+        <div class="footer-brand">Vatayan Labs</div>
+        <p class="subscribe-text">Data-driven research on Indian banking, payments and markets — a window into how India moves money.</p>
+      </div>
+      <a class="btn btn-primary" href="/newsletter/">Subscribe for updates</a>
+    </div>
+    <div class="footer-grid">
+      <div>
+        <h4>Research</h4>
+        <a href="/sectors/gold/">Gold</a>
+        <a href="/sectors/defence/">Defence</a>
+        <a href="/sectors/microfinance/">Microfinance</a>
+        <a href="/sectors/mutual-funds/">Mutual Funds</a>
+        <a href="/sectors/capital-markets/">Capital Markets</a>
+        <a href="/sectors/semiconductors/">Semiconductors</a>
+        <a href="/sectors/it/">Information Technology</a>
+        <a href="/ai/">AI Infrastructure</a>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="/sectors/">Sector Studies</a>
+        <a href="/dashboards/">Data Dashboards</a>
+        <a href="/mutual-funds/">Mutual Fund Hub</a>
+        <a href="/tools/">Tools</a>
+        <a href="/downloads/">Downloads</a>
+        <a href="https://curiousinvestinginsights.substack.com/" target="_blank" rel="noopener">Substack Archive</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/about/">About</a>
+        <a href="mailto:curiousinvestinginsights@gmail.com">Contact</a>
+        <a href="/newsletter/">Newsletter</a>
+        <a href="/feed.xml">RSS Feed</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Manu Vatayan Jha · Vatayan Labs. Personal research — not investment advice.</span>
+      <span>31 publications and counting</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Bump ?v= whenever this file changes: /assets/* has no explicit cache header. -->
+<script src="/assets/tools/dvr.js?v=1"></script>
+</body>
+</html>

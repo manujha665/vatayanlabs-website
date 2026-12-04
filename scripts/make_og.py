@@ -170,6 +170,9 @@ CARDS = [
     ('og-anthropic-ipo-valuation.png', 'Interactive valuation',
      'Is Anthropic worth $1.5–2 trillion?',
      "Pick your story for revenue, margins, compute, risk and governance, and value the IPO yourself on Damodaran's framework."),
+    ('og-direct-vs-regular.png', 'Free calculator',
+     'Direct vs Regular: what the 1% commission costs',
+     'Same fund, same stocks. See the gap from 1 to 50 years across 24 popular funds, and whether switching is worth the tax.'),
 ]
 
 if __name__ == '__main__':
