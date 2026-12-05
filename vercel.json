@@ -2,6 +2,46 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/newsletter/market-regime-note/2026-11-27/",
+      "destination": "/newsletter/the-watchlist/2026-11-27/",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter/market-regime-note/2026-11-27",
+      "destination": "/newsletter/the-watchlist/2026-11-27/",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter/market-regime-note/2026-11-27/note.html",
+      "destination": "/newsletter/the-watchlist/2026-11-27/note.html",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter/market-regime-note/2026-12-04/",
+      "destination": "/newsletter/the-watchlist/2026-12-04/",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter/market-regime-note/2026-12-04",
+      "destination": "/newsletter/the-watchlist/2026-12-04/",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter/market-regime-note/2026-12-04/note.html",
+      "destination": "/newsletter/the-watchlist/2026-12-04/note.html",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter/market-regime-note/:slug/",
+      "destination": "/newsletter/the-watchlist/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter/market-regime-note/",
+      "destination": "/newsletter/the-watchlist/",
+      "permanent": true
+    },
+    {
       "source": "/newsletter/market-regime-note/2026-11-27/Vatayan_Labs_Market_Regime_Note_27Nov2026.pdf",
       "destination": "/newsletter/the-watchlist/2026-11-27/Vatayan_Labs_The_Watchlist_27Nov2026.pdf",
       "permanent": true
