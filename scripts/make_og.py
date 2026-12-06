@@ -176,6 +176,9 @@ CARDS = [
     ('og-direct-vs-regular-article.png', 'Mutual Funds',
      'The 0.72% that quietly costs you 49 lakh',
      'Why Regular plans exist, what a good distributor is actually worth, and how to decide which side you belong on.'),
+    ('og-sip-reality-check.png', 'Free calculator',
+     'The SIP promise, tested on every month since 2006',
+     'Real NAVs for 18 popular funds. Every start month, 3 to 15 years: the range, the worst cases, and how often a SIP trailed an FD.'),
 ]
 
 if __name__ == '__main__':

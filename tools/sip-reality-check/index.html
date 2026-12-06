@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIP Reality Check: Real SIP Returns from Every Start Month — India | Vatayan Labs</title>
+<meta name="description" content="What did a SIP in India's popular mutual funds actually return? Real NAVs since 2006, every start month, 3 to 15 years: the range, the worst cases, and how often a SIP trailed an FD.">
+<link rel="canonical" href="https://vatayanlabs.com/tools/sip-reality-check/">
+
+<!-- Open Graph. Keep this block at the top of the head, above the
+     analytics scripts and any inline style: link crawlers read only the
+     first few KB, and WhatsApp needs the image dimensions declared. -->
+<meta property="og:site_name" content="Vatayan Labs">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vatayanlabs.com/tools/sip-reality-check/">
+<meta property="og:title" content="The SIP promise, tested on every month since 2006">
+<meta property="og:description" content="What did a SIP in India's popular mutual funds actually return? Real NAVs since 2006, every start month, 3 to 15 years: the range, the worst cases, and how often a SIP trailed an FD.">
+<meta property="og:image" content="https://vatayanlabs.com/assets/og/og-sip-reality-check.png">
+<meta property="og:image:secure_url" content="https://vatayanlabs.com/assets/og/og-sip-reality-check.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The SIP promise, tested on every month since 2006">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The SIP promise, tested on every month since 2006">
+<meta name="twitter:description" content="What did a SIP in India's popular mutual funds actually return? Real NAVs since 2006, every start month, 3 to 15 years: the range, the worst cases, and how often a SIP trailed an FD.">
+<meta name="twitter:image" content="https://vatayanlabs.com/assets/og/og-sip-reality-check.png">
+<meta name="twitter:image:alt" content="The SIP promise, tested on every month since 2006">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-E0WLCFVLDX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-E0WLCFVLDX');
+</script>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xoi9afzxww");
+</script>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/logo-badge.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="alternate" type="application/rss+xml" title="Vatayan Labs" href="/feed.xml">
+<style>
+/* ── SIP reality check — page-local styles (site tokens from /assets/site.css) ── */
+.sr{max-width:1240px}
+.sr *{min-width:0}
+.sr{--act:var(--blue);--prom:var(--teal);--bad:var(--red);--badfill:rgba(220,38,38,.10)}
+.sr-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;align-items:start;margin-top:26px}
+.sr-panel{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:18px;display:grid;gap:12px;position:sticky;top:20px}
+.sr-panel h2{font-size:15px;font-weight:700}
+.sr label{display:grid;gap:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
+.sr input,.sr select{font:500 15px Inter,sans-serif;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:9px;padding:8px 10px;min-height:42px;width:100%}
+.sr input:focus,.sr select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.14)}
+.sr button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sr-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sr-hint{font-size:12px;color:var(--text-muted)}
+.sr-seg{display:flex;flex-wrap:wrap;gap:6px}
+.sr-seg button{font:600 12.5px Inter,sans-serif;color:var(--text-mid);background:#fff;border:1px solid var(--border);border-radius:999px;padding:7px 13px;min-height:36px;cursor:pointer}
+.sr-seg button:hover{border-color:var(--blue);color:var(--blue)}
+.sr-seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sr-card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+.sr-card h3{font-size:16px;font-weight:700;margin-bottom:4px}
+.sr-res{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;margin-bottom:6px}
+.sr-res .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted)}
+.sr-big{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-1.2px;line-height:1.05;white-space:nowrap}
+.sr-fig{position:relative;min-height:340px;margin-top:10px}.sr-fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.sr-fig.sm{min-height:300px}
+.sr-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:var(--shadow-md);display:none;white-space:nowrap;z-index:2}
+.sr-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--text-muted);margin-top:8px;align-items:center}
+.sr-sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.sr-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.sr-kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:13px 15px}
+.sr-kpi b{display:block;font-size:20px;font-weight:800;letter-spacing:-.4px;line-height:1.25}.sr-kpi span{font-size:12px;color:var(--text-muted)}
+.sr-insight{margin-top:16px;padding:16px 20px 16px 38px;border-left:4px solid var(--navy)}
+.sr-insight li{margin:5px 0;color:var(--text-mid);font-size:14.5px}
+.sr-grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:14px}
+.sr-dist{display:grid;gap:7px;margin-top:12px}
+.sr-db{display:grid;grid-template-columns:92px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:13px}
+.sr-db .t{color:var(--text-mid)}.sr-db .p{text-align:right;font-weight:700}
+.sr-bar{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--act);min-width:2px}
+.sr-bar.bad{background:var(--bad)}.sr-bar.mid{background:#94a3b8}
+.sr table{border-collapse:collapse;width:100%;font-size:13.5px}.sr th,.sr td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}.sr th:first-child,.sr td:first-child{text-align:left}
+.sr th{color:var(--text-muted);font-weight:600}.sr tr.on td{background:#eff6ff;font-weight:600}
+.sr-scroll{overflow-x:auto}
+.sr-board{display:grid;gap:2px;margin-top:12px}
+.sr-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2.2fr) 70px 70px;gap:12px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:none;text-align:left;font:400 13.5px Inter,sans-serif;color:var(--text);min-height:48px;width:100%}
+.sr-row:hover{background:var(--bg)}.sr-row.on{border-color:var(--blue);background:#eff6ff}
+.sr-row .n{font-weight:600}.sr-row .c{font-size:11.5px;color:var(--text-muted)}.sr-row .v{text-align:right;font-weight:700}
+.sr-rng{position:relative;height:22px}
+.sr-rng .ax{position:absolute;top:10px;left:0;right:0;height:2px;background:var(--border)}
+.sr-rng .span{position:absolute;top:6px;height:10px;border-radius:5px;background:rgba(29,78,216,.25)}
+.sr-rng .iq{position:absolute;top:6px;height:10px;border-radius:2px;background:rgba(29,78,216,.55)}
+.sr-rng .md{position:absolute;top:2px;width:3px;height:18px;margin-left:-1px;background:var(--navy);border-radius:2px}
+.sr-rng .fd{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--bad)}
+.sr-rng .zero{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--text-faint)}
+.sr-mine{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.sr-out{display:grid;gap:7px;border-top:1px solid var(--border);padding-top:12px;margin-top:12px}
+.sr-ln{display:flex;justify-content:space-between;gap:12px;font-size:14px}.sr-ln b{white-space:nowrap}
+.sr-verdict{font-weight:700;font-size:15px}
+.sr details{margin-top:12px}.sr summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.sr-prose p{font-size:14px;color:var(--text-mid);margin-top:10px;max-width:80ch}
+.sr-load{padding:40px;text-align:center;color:var(--text-muted)}
+@media(max-width:1080px){.sr-layout{grid-template-columns:1fr}.sr-panel{position:static;order:2}}
+@media(max-width:860px){.sr-grid2{grid-template-columns:1fr}}
+@media(max-width:600px){.sr-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sr-kpi b{font-size:18px}.sr-row{grid-template-columns:minmax(0,1fr) 64px 64px}.sr-row .rw{grid-column:1/-1;order:5}.sr-fig{min-height:290px}.sr-fig.sm{min-height:260px}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "SIP Reality Check — India",
+      "url": "https://vatayanlabs.com/tools/sip-reality-check/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any modern browser",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+      "description": "Back-tests a monthly SIP from every possible start month using real AMFI NAV history since April 2006 for 18 popular Indian mutual funds (index, large, flexi, mid and small cap, ELSS, hybrid). Reports the XIRR range, median, worst and best start months, the share of windows that lost money or trailed an FD rate, months spent below the amount invested, and how the range narrows from 3 to 15 years. Includes a month-by-month journey of any single SIP against a smooth promised return, and a check for the user's own SIP start date.",
+      "author": { "@type": "Person", "name": "Manu Vatayan Jha", "url": "https://vatayanlabs.com/about/" },
+      "publisher": { "@id": "https://vatayanlabs.com/#org" },
+      "isAccessibleForFree": true
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://vatayanlabs.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://vatayanlabs.com/tools/" },
+        { "@type": "ListItem", "position": 3, "name": "SIP reality check", "item": "https://vatayanlabs.com/tools/sip-reality-check/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can a SIP in an equity mutual fund lose money?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Over short periods, yes. In the Nifty 50 index funds tested here, about 5% of 3-year SIPs started since April 2006 ended below the amount invested, most of them ending in the March 2020 crash. No 10-year SIP in those index funds lost money; the worst start month still returned about 3% a year." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a SIP guarantee 12% returns?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Twelve percent is roughly the median long-run outcome for a diversified equity fund, not a floor. Depending only on the month it started, a 5-year SIP in HDFC Flexi Cap has returned anything from a loss of 8.4% a year (started April 2015, ended in the 2020 crash) to 31.4% a year (started October 2019)." }
+        },
+        {
+          "@type": "Question",
+          "name": "How long should I run a SIP?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Long enough that a bad exit year cannot dominate the result. In the data tested here, the gap between the best and worst start months shrinks sharply from 3 years to 10 years and beyond. Money needed within three to five years is better kept out of pure equity, or moved out gradually as the goal approaches." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a class="site-brand" href="/">
+      <img class="site-logo" src="/assets/logo-badge.png" alt="" width="34" height="34">
+      <span>
+        <span class="site-brand-name">Vatayan Labs</span>
+        <span class="site-brand-tag">A window into how India moves money</span>
+      </span>
+    </a>
+    <div class="site-links">
+      <a href="/dashboards/">Dashboards</a>
+      <a href="/sectors/">Sectors</a>
+      <a href="/ai/">AI</a>
+      <a href="/mutual-funds/">Mutual Funds</a>
+      <a href="/newsletter/">Newsletter</a>
+      <a href="/tools/" class="active">Tools</a>
+      <a href="/downloads/">Downloads</a>
+      <a href="/about/">About</a>
+    </div>
+  </div>
+</nav>
+<main class="page sr">
+
+  <div class="breadcrumbs"><a href="/">Home</a> &rsaquo; <a href="/tools/">Tools</a> &rsaquo; SIP reality check</div>
+
+  <header class="article-head" style="max-width:860px">
+    <div class="article-kicker">Calculator · Mutual Funds · Real NAV history</div>
+    <h1 id="title">The SIP promise, tested on every month since 2006</h1>
+    <p class="article-subtitle">"Invest every month and earn 12%" is a smooth line drawn on a brochure. This takes real NAVs for 18 popular funds and runs a SIP from every possible start month, so you see the full range of what investors actually got, including the unlucky ones.</p>
+  </header>
+
+  <div class="sr-layout">
+    <form class="sr-panel" id="ctl" onsubmit="return false">
+      <h2>Your test</h2>
+      <label>Fund<select id="fund"></select></label>
+      <label>SIP length</label>
+      <div class="sr-seg" id="ten" role="group" aria-label="SIP length"></div>
+      <label>Monthly SIP ₹<input id="amt" type="number" step="1000" min="500"></label>
+      <div class="sr-two"><label>"Promised" return %<input id="prom" type="number" step="0.5" min="0" max="30"></label><label>FD rate %<input id="fd" type="number" step="0.25" min="0" max="15"></label></div>
+      <p class="sr-hint" id="dataNote"></p>
+    </form>
+
+    <div>
+      <div class="sr-card">
+        <div class="sr-res">
+          <div><div class="lbl">Range of yearly returns (XIRR)</div><div class="sr-big" id="range"></div></div>
+          <p class="sr-hint" id="rangeSub" style="max-width:44ch;font-size:13.5px"></p>
+        </div>
+        <h3 style="margin-top:8px">Return by the month the SIP started</h3>
+        <p class="sr-hint">Each point is one SIP that ran its full length. Hover to read it; click to see that SIP's journey below.</p>
+        <div class="sr-fig" id="figA"><svg id="chartA" role="img" aria-label="SIP XIRR by start month"></svg><div class="sr-tip" id="tipA"></div></div>
+        <div class="sr-leg"><span><i class="sr-sw" style="background:var(--act)"></i>Actual XIRR</span><span><i class="sr-sw" style="background:var(--prom)"></i>"Promised" return</span><span><i class="sr-sw" style="background:var(--bad)"></i>FD rate</span><span><i class="sr-sw" style="background:var(--badfill);height:10px"></i>Worse than the FD</span></div>
+      </div>
+      <div class="sr-kpis" id="kpis"></div>
+      <ul class="sr-card sr-insight" id="insight"></ul>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-label">One SIP, month by month</div>
+    <h2 id="jTitle">The journey behind a single number</h2>
+    <p id="jSub">A return figure hides the ride. This is what your statement would have shown each month, against the smooth line you were sold.</p>
+    <div class="sr-card">
+      <div class="sr-fig sm" id="figB"><svg id="chartB" role="img" aria-label="Value of one SIP over time"></svg><div class="sr-tip" id="tipB"></div></div>
+      <div class="sr-leg"><span><i class="sr-sw" style="background:var(--act)"></i>Your SIP's value</span><span><i class="sr-sw" style="background:var(--prom)"></i>At the "promised" return</span><span><i class="sr-sw" style="background:var(--text-faint);height:2px"></i>Amount invested</span><span><i class="sr-sw" style="background:var(--badfill);height:10px"></i>Below what you put in</span></div>
+      <div class="sr-kpis" id="jk" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Time is the risk control</div>
+    <h2>How the range narrows as the SIP gets longer</h2>
+    <p id="tenLede"></p>
+    <div class="sr-grid2">
+      <div class="sr-card"><div class="sr-scroll"><table id="tenTbl"></table></div></div>
+      <div class="sr-card"><h3 id="distT">How often each outcome happened</h3><div class="sr-dist" id="dist"></div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Across funds</div>
+    <h2>18 funds, same test</h2>
+    <p id="boardLede"></p>
+    <div class="sr-card">
+      <div class="sr-board" id="board"></div>
+      <p class="sr-hint" style="margin-top:10px">Light bar: worst to best start month. Dark bar: the middle 80% of start months. Black tick: median. Red dashes: your FD rate. Grey line: 0%. Columns: median XIRR and share of start months that trailed the FD.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Your own SIP</div>
+    <h2>Check the SIP you actually started</h2>
+    <p>Pick the month your SIP began. It is valued at the latest NAV, so a SIP that is still running is included.</p>
+    <div class="sr-card">
+      <div class="sr-mine"><label>Started in<input id="mStart" type="month"></label><label>Stopped in (blank = still running)<input id="mEnd" type="month"></label></div>
+      <div class="sr-out" id="mOut"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Workings</div>
+    <h2>Method, data and what this does not tell you</h2>
+    <div class="sr-card sr-prose">
+      <p><strong>Data.</strong> Daily NAVs published by AMFI, retrieved through api.mfapi.in, reduced to the first NAV of each month, which is when most SIP instalments buy units. History starts in April 2006 or at the fund's launch, whichever is later. <span id="asof"></span></p>
+      <p><strong>Method.</strong> For every start month, the tool invests the same amount at each month's NAV for the chosen number of months, values the units at the following month's NAV, and solves for XIRR. Only SIPs that have fully completed are counted; "Check your own SIP" also values running SIPs at the latest NAV.</p>
+      <p><strong>Regular plans.</strong> The Regular growth plan is used because Direct plans only exist from January 2013. Direct plans of the same funds returned roughly 0.5 to 1 percentage point a year more. See the <a href="/tools/direct-vs-regular/">Direct vs Regular calculator</a>.</p>
+      <p><strong>Survivorship.</strong> These are funds that survived and are popular today. Funds that were merged or closed after poor years are not here, so this is a kinder sample than the whole market. Past returns are a range of what happened, not a forecast. Figures are before tax; the FD rate is a flat comparison, not the actual FD rate in each year. Personal research, not investment advice.</p>
+    </div>
+  </section>
+
+  <div class="section" style="max-width:760px;margin-top:36px">
+    <div class="section-label">Related</div>
+    <a class="card" href="/sectors/mutual-funds/the-sip-illusion/" style="margin-bottom:12px">
+      <span class="card-kicker">Article · Mutual Funds</span>
+      <h3>The SIP Illusion</h3>
+      <p>Why India's most popular investment habit is quietly failing millions of investors, and what the valuation maths says about the next decade.</p>
+    </a>
+    <a class="card" href="/tools/direct-vs-regular/">
+      <span class="card-kicker">Calculator · Mutual Funds</span>
+      <h3>Direct vs Regular: what the 1% commission really costs</h3>
+      <p>The other quiet drag on a SIP. Same fund, same stocks, a ₹49 lakh difference over 30 years.</p>
+    </a>
+  </div>
+
+  <noscript><p class="sr-hint">This tool needs JavaScript to run. The method section above describes exactly what it computes.</p></noscript>
+
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="subscribe-bar">
+      <div>
+        <div class="footer-brand">Vatayan Labs</div>
+        <p class="subscribe-text">Data-driven research on Indian banking, payments and markets — a window into how India moves money.</p>
+      </div>
+      <a class="btn btn-primary" href="/newsletter/">Subscribe for updates</a>
+    </div>
+    <div class="footer-grid">
+      <div>
+        <h4>Research</h4>
+        <a href="/sectors/gold/">Gold</a>
+        <a href="/sectors/defence/">Defence</a>
+        <a href="/sectors/microfinance/">Microfinance</a>
+        <a href="/sectors/mutual-funds/">Mutual Funds</a>
+        <a href="/sectors/capital-markets/">Capital Markets</a>
+        <a href="/sectors/semiconductors/">Semiconductors</a>
+        <a href="/sectors/it/">Information Technology</a>
+        <a href="/ai/">AI Infrastructure</a>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="/sectors/">Sector Studies</a>
+        <a href="/dashboards/">Data Dashboards</a>
+        <a href="/mutual-funds/">Mutual Fund Hub</a>
+        <a href="/tools/">Tools</a>
+        <a href="/downloads/">Downloads</a>
+        <a href="https://curiousinvestinginsights.substack.com/" target="_blank" rel="noopener">Substack Archive</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/about/">About</a>
+        <a href="mailto:curiousinvestinginsights@gmail.com">Contact</a>
+        <a href="/newsletter/">Newsletter</a>
+        <a href="/feed.xml">RSS Feed</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Manu Vatayan Jha · Vatayan Labs. Personal research — not investment advice.</span>
+      <span>31 publications and counting</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Bump ?v= whenever either file changes: /assets/* has no explicit cache header. -->
+<script src="/assets/tools/sip-engine.js?v=1"></script>
+<script src="/assets/tools/sip-ui.js?v=1"></script>
+</body>
+</html>
