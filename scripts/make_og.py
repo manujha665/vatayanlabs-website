@@ -173,6 +173,9 @@ CARDS = [
     ('og-direct-vs-regular.png', 'Free calculator',
      'Direct vs Regular: what the 1% commission costs',
      'Same fund, same stocks. See the gap from 1 to 50 years across 24 popular funds, and whether switching is worth the tax.'),
+    ('og-direct-vs-regular-article.png', 'Mutual Funds',
+     'The 0.72% that quietly costs you 49 lakh',
+     'Why Regular plans exist, what a good distributor is actually worth, and how to decide which side you belong on.'),
 ]
 
 if __name__ == '__main__':
