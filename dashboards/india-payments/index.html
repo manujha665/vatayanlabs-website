@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="India Payments Intelligence — RBI ATM, card and UPI data through October 2026">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="India Payments Intelligence — RBI Data to October 2026">
-<meta name="twitter:description" content="Digital payments hit a record 55.0% of value in October 2026, the pre-Diwali peak. Fourteen months of RBI data, visualised.">
+<meta name="twitter:description" content="Digital payments hit a record 55.0% of value in October 2026, the pre-Diwali peak. Eighteen months of RBI data, visualised.">
 <meta name="twitter:image" content="https://vatayanlabs.com/assets/og/og-india-payments.png">
 <meta name="twitter:image:alt" content="India Payments Intelligence — RBI ATM, card and UPI data through October 2026">
 <link rel="icon" href="/favicon.ico">
@@ -45,7 +45,7 @@
   "@context": "https://schema.org",
   "@type": "Dataset",
   "name": "India Payments Intelligence — RBI ATM, Card and Acceptance Infrastructure Statistics",
-  "description": "Bank-level UPI QR, credit card, debit card and ATM transaction volumes and values from RBI payment system statistics, covering fourteen monthly reporting periods from March 2024 to October 2026 — including India's digital-majority crossover and the festive peak.",
+  "description": "Bank-level UPI QR, credit card, debit card and ATM transaction volumes and values from RBI payment system statistics, covering eighteen monthly reporting periods from March 2024 to October 2026 — including India's digital-majority crossover and the festive peak.",
   "url": "https://vatayanlabs.com/dashboards/india-payments/",
   "temporalCoverage": "2024-03/2026-10",
   "spatialCoverage": "India",
@@ -684,7 +684,7 @@ function renderOverview(){
   hl('hl-stack', [
     ['📈', `Digital value is <strong>${chg(yoy(digNow, digY))} year on year</strong> at ${lcr(digNow)}, against ATM cash ${chg(yoy(atmNow, atmY))} at ${lcr(atmNow)}. Both are depressed by the festival shift described above — ${LBL[P.indexOf(Y)]} was a pre-Diwali peak and ${LBL[P.indexOf(L)]} was not. Card <em>volumes</em> over the same pair rose ${chg(yoy(g(now,'cc_pos_v')+g(now,'cc_onl_v'), g(lastY,'cc_pos_v')+g(lastY,'cc_onl_v')))}.`],
     ['🏆', `Digital now leads cash by <strong>${lcr(Math.abs(digNow-atmNow))}</strong>. In ${LBL[0]} cash led digital by ${lcr(Math.abs(atmCash(first)/CR - digital(first)/CR))} — the gap has not just closed, it has reversed.`],
-    ['📅', `Digital share has now held above 50% for <strong>${streak} consecutive readings</strong>, from ${LBL[P.length-streak]} onward, through the seasonally cash-heavy December and March months. Its softest in that run was ${LBL[P.indexOf(weakest.p)]} at ${pc(weakest.s)} — still a majority.`],
+    ['📅', `Digital share has now held above 50% for <strong>${streak} consecutive readings</strong>, from ${LBL[P.length-streak]} onward. ${streak < P.length ? `The last reading below the line was ${LBL[P.length-streak-1]} at ${pc(digShare(T(P[P.length-streak-1])))}, in the seasonally cash-heavy stretch after December.` : ''} Its softest in that run was ${LBL[P.indexOf(weakest.p)]} at ${pc(weakest.s)} — still a majority.`],
     ['🔮', `Share has added <strong>${pp(digShare(now)-digShare(first))}</strong> across ${P.length} reporting months, and ${FL ? `the ${D.meta.flash.label} peak has already touched ${pc(digShare(T(FL)))}` : 'the peaks keep climbing'}. The open question is no longer direction but whether an ordinary, non-festive month can hold above 55%.`]
   ]);
 
