@@ -100,7 +100,9 @@
   .chart-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;margin-bottom:20px}
 
   /* ── pickers ── */
-  .picker-bar{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:end;background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px}
+  .picker-bar{display:grid;grid-template-columns:1fr auto 1fr minmax(150px,.62fr);gap:14px;align-items:end;background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:10px}
+  .month-note{font-size:12px;color:var(--text3);margin:0 2px 20px;line-height:1.5}
+  .month-note strong{color:var(--text2)}
   .picker{display:flex;flex-direction:column;gap:5px;min-width:0}
   .picker label{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3)}
   select,input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;font-family:inherit}
@@ -249,7 +251,12 @@
         <label><span class="dot-b"></span> Bank B</label>
         <select id="sel-b"></select>
       </div>
+      <div class="picker">
+        <label>Month</label>
+        <select id="sel-month"></select>
+      </div>
     </div>
+    <div class="month-note" id="month-note"></div>
 
     <div class="verdict">
       <div class="vcard" id="vc-a"></div>
@@ -421,6 +428,16 @@ const chartDefaults = {
 };
 
 let D, F, P, LBL, BANKS, LATEST, PREV_Y, PREV_Q;
+/* VIEW is the month being shown. It starts at the anchor (the newest month with a
+   same-month pair a year earlier) but the reader can move it to any month in the
+   series, including one too new to have a year-ago comparison. */
+let VIEW, VIEW_PY;
+const monthsBack = (p, n) => {
+  const [y, m] = p.split('-').map(Number);
+  const t = y * 12 + (m - 1) - n;
+  return String(Math.floor(t / 12)) + '-' + String(t % 12 + 1).padStart(2, '0');
+};
+const prevIn = (p, n) => { const q = monthsBack(p, n); return P.includes(q) ? q : null; };
 const charts = {};
 
 /* ── number formatting ─────────────────────────────────────────────── */
@@ -433,7 +450,10 @@ const FMT = {
   units:  v => v === 0 ? '—' : inr(Math.round(v)),
   lakh:   v => v === 0 ? '—' : fmtNum(v/1e5, 2) + ' L',
   crore:  v => v === 0 ? '—' : fmtNum(v/1e7, 2) + ' Cr',
-  crtxn:  v => v === 0 ? '—' : fmtNum(v/1e7, 2) + ' Cr',
+  /* a bank with 6.97 lakh cards reads "0.07 Cr" and vanishes; switch unit below a crore */
+  cards:  v => v === 0 ? '—' : (v >= 1e7 ? fmtNum(v/1e7, 2) + ' Cr' : fmtNum(v/1e5, 2) + ' L'),
+  crtxn:  v => v === 0 ? '—' : (v >= 1e7 ? fmtNum(v/1e7, 2) + ' Cr' : fmtNum(v/1e5, 2) + ' L'),
+  num1:   v => !isFinite(v) ? '—' : fmtNum(v, 1),
   rscr:   v => v === 0 ? '—' : '₹' + fmtNum(v, 0) + ' Cr',
   rs:     v => v === 0 ? '—' : '₹' + fmtNum(v, 0),
   pct:    v => !isFinite(v) ? '—' : fmtNum(v, 1) + '%'
@@ -447,6 +467,10 @@ const g = (v, f) => v[F[f]] || 0;
 const CR = 1e4;   // Rs '000 -> Rs crore
 
 function ccSpend(v){ return g(v,'cc_pos_r') + g(v,'cc_onl_r'); }
+/* every credit-card bucket the RBI reports: an issuer that books its volume
+   under "others" (Utkarsh does) is otherwise invisible in a per-card ratio */
+function ccTxnAll(v){ return g(v,'cc_pos_v') + g(v,'cc_onl_v') + g(v,'cc_oth_v') + g(v,'cc_atm_v'); }
+function ccValAll(v){ return g(v,'cc_pos_r') + g(v,'cc_onl_r') + g(v,'cc_oth_r') + g(v,'cc_atm_r'); }
 function dcSpend(v){ return g(v,'dc_pos_r') + g(v,'dc_onl_r'); }
 function digitalR(v){ return ccSpend(v) + dcSpend(v); }
 function atmCashR(v){ return g(v,'dc_atm_r') + g(v,'cc_atm_r'); }
@@ -459,12 +483,14 @@ const METRICS = [
   { k:'atm_off',  n:'Off-site ATMs',          u:'standalone',  f:'units', c:v => g(v,'atm_off') },
   { k:'pos',      n:'PoS terminals',          u:'lakh',    f:'lakh',  c:v => g(v,'pos') },
   { k:'micro_atm',n:'Micro ATMs',             u:'lakh',    f:'lakh',  c:v => g(v,'micro_atm') },
-  { k:'upi_qr',   n:'UPI QR codes',           u:'crore',   f:'crore', c:v => g(v,'upi_qr') },
+  { k:'upi_qr',   n:'UPI QR codes',           u:'count',   f:'cards', c:v => g(v,'upi_qr') },
   { k:'bharat_qr',n:'Bharat QR codes',        u:'lakh',    f:'lakh',  c:v => g(v,'bharat_qr') },
 
   { s:'Cards in force' },
-  { k:'cc',       n:'Credit cards',           u:'crore',   f:'crore', c:v => g(v,'cc') },
-  { k:'dc',       n:'Debit cards',            u:'crore',   f:'crore', c:v => g(v,'dc') },
+  { k:'cc',       n:'Credit cards',           u:'cards',   f:'cards', c:v => g(v,'cc') },
+  { k:'cc_add',   n:'Credit cards added',     u:'this month', f:'units', nd:true,
+    cm:(v, pv) => pv ? g(v,'cc') - g(pv,'cc') : NaN },
+  { k:'dc',       n:'Debit cards',            u:'cards',   f:'cards', c:v => g(v,'dc') },
 
   { s:'Credit card usage (month)' },
   { k:'cc_pos_r', n:'CC spend at PoS',        u:'₹ crore', f:'rscr',  c:v => g(v,'cc_pos_r')/CR },
@@ -480,7 +506,11 @@ const METRICS = [
   { k:'dc_atm_v', n:'ATM withdrawals',        u:'crore',   f:'crtxn', c:v => g(v,'dc_atm_v') },
 
   { s:'Efficiency & behaviour', ratio:true },
+  { k:'txn_cc',   n:'Transactions per credit card', u:'per month', f:'num1',
+    c:v => ratio(ccTxnAll(v), g(v,'cc')), r:1 },
   { k:'spend_cc', n:'Spend per credit card',  u:'₹ / month', f:'rs', c:v => ratio(ccSpend(v)*1000, g(v,'cc')), r:1 },
+  { k:'tk_cc',    n:'Avg CC ticket, blended', u:'₹',       f:'rs',
+    c:v => ratio(ccValAll(v)*1000, ccTxnAll(v)), r:1 },
   { k:'spend_dc', n:'Spend per debit card',   u:'₹ / month', f:'rs', c:v => ratio(dcSpend(v)*1000, g(v,'dc')), r:1 },
   { k:'tk_ccpos', n:'Avg CC PoS ticket',      u:'₹',       f:'rs',  c:v => ratio(g(v,'cc_pos_r')*1000, g(v,'cc_pos_v')), r:1 },
   { k:'tk_cconl', n:'Avg CC online ticket',   u:'₹',       f:'rs',  c:v => ratio(g(v,'cc_onl_r')*1000, g(v,'cc_onl_v')), r:1 },
@@ -493,12 +523,16 @@ const MLIST = METRICS.filter(m => m.k);
 const MBY = Object.fromEntries(MLIST.map(m => [m.k, m]));
 
 /* metrics offered in the peer/cohort selectors — absolute ones first */
-const PEER_METRICS = ['cc','dc','cc_tot_r','cc_onl_r','cc_pos_r','dc_atm_r','dc_atm_v','atm','atm_off','pos','upi_qr','micro_atm','spend_cc','tk_atm','cc_onl_sh','dig_mix','cash_out'];
-const TREND_METRICS = ['cc','cc_tot_r','cc_onl_r','dc','dc_atm_r','atm','upi_qr','dig_mix','spend_cc','tk_atm'];
+const PEER_METRICS = ['cc','dc','cc_tot_r','cc_onl_r','cc_pos_r','dc_atm_r','dc_atm_v','atm','atm_off','pos','upi_qr','micro_atm','txn_cc','spend_cc','tk_cc','tk_atm','cc_onl_sh','dig_mix','cash_out'];
+const TREND_METRICS = ['cc','cc_tot_r','cc_onl_r','dc','dc_atm_r','atm','upi_qr','dig_mix','txn_cc','spend_cc','tk_cc','tk_atm'];
 
 /* ── data access ───────────────────────────────────────────────────── */
 function bankSeries(bank, period){ return bank.s[period] || null; }
-function metricVal(m, v){ if (!v) return NaN; const x = m.c(v); return isFinite(x) ? x : NaN; }
+function metricVal(m, v, pv){
+  if (!v) return NaN;
+  const x = m.cm ? m.cm(v, pv) : m.c(v);
+  return isFinite(x) ? x : NaN;
+}
 function pctChange(now, then){
   if (!isFinite(now) || !isFinite(then) || then === 0) return NaN;
   return 100 * (now/then - 1);
@@ -538,6 +572,7 @@ function deltaOf(m, now, then){
   return isPct(m) ? (now - then) : pctChange(now, then);
 }
 function fmtDelta(m, now, then){
+  if (m.nd) return '—';
   const d = deltaOf(m, now, then);
   if (!isFinite(d)) return '—';
   return isPct(m) ? (d > 0 ? '+' : '−') + fmtNum(Math.abs(d), 1) + 'pp' : fmtChg(d);
@@ -550,13 +585,16 @@ function bank(k){ return BANKS.find(b => b.key === k); }
 
 function renderH2H(){
   const A = bank(A_KEY), B = bank(B_KEY);
-  const av = bankSeries(A, LATEST), bv = bankSeries(B, LATEST);
-  const ap = bankSeries(A, PREV_Y), bp = bankSeries(B, PREV_Y);
+  const prevM = prevIn(VIEW, 1);
+  const av = bankSeries(A, VIEW), bv = bankSeries(B, VIEW);
+  const ap = VIEW_PY ? bankSeries(A, VIEW_PY) : null, bp = VIEW_PY ? bankSeries(B, VIEW_PY) : null;
+  const apm = prevM ? bankSeries(A, prevM) : null, bpm = prevM ? bankSeries(B, prevM) : null;
 
   document.getElementById('th-a').innerHTML = '<span class="dot-a"></span> ' + A.name;
   document.getElementById('th-b').innerHTML = '<span class="dot-b"></span> ' + B.name;
-  document.getElementById('cmp-sub').textContent =
-    `${A.full} vs ${B.full} — ${D.meta.latestLabel}, with year-on-year change against ${LBL[P.indexOf(PREV_Y)]}`;
+  document.getElementById('cmp-sub').textContent = VIEW_PY
+    ? `${A.full} vs ${B.full} — ${LBL[P.indexOf(VIEW)]}, with year-on-year change against ${LBL[P.indexOf(VIEW_PY)]}`
+    : `${A.full} vs ${B.full} — ${LBL[P.indexOf(VIEW)]}. No same month a year earlier is in the series, so the year-on-year column is blank.`;
 
   /* table */
   const rows = [];
@@ -565,17 +603,17 @@ function renderH2H(){
 
   for (const m of METRICS){
     if (m.s){ rows.push(`<tr class="grp"><td colspan="6">${m.s}</td></tr>`); continue; }
-    const x = metricVal(m, av), y = metricVal(m, bv);
+    const x = metricVal(m, av, apm), y = metricVal(m, bv, bpm);
     if (!isFinite(x) && !isFinite(y)) continue;
     const xPrev = metricVal(m, ap), yPrev = metricVal(m, bp);
     const xp = deltaOf(m, x, xPrev), yp = deltaOf(m, y, yPrev);
     const fx = FMT[m.f], hasX = isFinite(x) && x > 0, hasY = isFinite(y) && y > 0;
-    const flA = flagFor(A.key, m.k, LATEST), flB = flagFor(B.key, m.k, LATEST);
+    const flA = flagFor(A.key, m.k, VIEW), flB = flagFor(B.key, m.k, VIEW);
 
     /* winner: higher is better on every metric here except avg ticket sizes and
        off-site ATMs (neutral), and any metric carrying a reporting flag */
     let aWin = false, bWin = false;
-    if (hasX && hasY && !flA && !flB && m.k !== 'tk_atm' && m.k !== 'tk_ccpos' && m.k !== 'tk_cconl' && m.k !== 'atm_off'){
+    if (hasX && hasY && !flA && !flB && m.k !== 'tk_atm' && m.k !== 'tk_ccpos' && m.k !== 'tk_cconl' && m.k !== 'tk_cc' && m.k !== 'atm_off'){
       if (x > y * 1.001){ aWin = true; winA++; }
       else if (y > x * 1.001){ bWin = true; winB++; }
     }
@@ -607,6 +645,11 @@ function renderH2H(){
   const total = winA + winB;
   document.getElementById('vc-a').innerHTML = verdictCard(A, winA, total, strengthsA);
   document.getElementById('vc-b').innerHTML = verdictCard(B, winB, total, strengthsB);
+
+  const mn = document.getElementById('month-note');
+  if (mn) mn.innerHTML = VIEW_PY
+    ? `Showing <strong>${LBL[P.indexOf(VIEW)]}</strong>. Year-on-year compares against ${LBL[P.indexOf(VIEW_PY)]}.`
+    : `Showing <strong>${LBL[P.indexOf(VIEW)]}</strong>, the newest month in the series. It has no counterpart a year earlier, so the year-on-year columns are blank. Month-on-month lines such as “Credit cards added” still work.`;
 
   document.getElementById('cmp-note').innerHTML =
     `Leads are counted on comparable metrics only — average ticket sizes and off-site ATM counts are shown for context but not scored, since a bigger number is not automatically better. ` +
@@ -947,6 +990,7 @@ function bankOptions(sel){
 function syncURL(){
   const u = new URL(location.href);
   u.searchParams.set('a', A_KEY); u.searchParams.set('b', B_KEY);
+  u.searchParams.set('m', VIEW);
   history.replaceState(null, '', u);
 }
 
@@ -975,12 +1019,21 @@ function init(data){
   const has = k => BANKS.some(b => b.key === k && b.s[LATEST]);
   A_KEY = has(q.get('a')) ? q.get('a') : 'HDFC BANK';
   B_KEY = has(q.get('b')) ? q.get('b') : 'ICICI BANK';
+  VIEW = P.includes(q.get('m')) ? q.get('m') : LATEST;
+  VIEW_PY = prevIn(VIEW, 12);
 
   const selA = document.getElementById('sel-a'), selB = document.getElementById('sel-b');
   selA.innerHTML = bankOptions(A_KEY);
   selB.innerHTML = bankOptions(B_KEY);
   selA.onchange = () => { A_KEY = selA.value; renderH2H(); };
   selB.onchange = () => { B_KEY = selB.value; renderH2H(); };
+
+  const selM2 = document.getElementById('sel-month');
+  selM2.innerHTML = P.slice().reverse().map(pp => {
+    const tag = pp === LATEST ? ' — anchor' : (prevIn(pp, 12) ? '' : ' — no YoY pair');
+    return `<option value="${pp}"${pp === VIEW ? ' selected' : ''}>${LBL[P.indexOf(pp)]}${tag}</option>`;
+  }).join('');
+  selM2.onchange = () => { VIEW = selM2.value; VIEW_PY = prevIn(VIEW, 12); renderH2H(); };
   document.getElementById('swap').onclick = () => {
     [A_KEY, B_KEY] = [B_KEY, A_KEY];
     selA.value = A_KEY; selB.value = B_KEY; renderH2H();
@@ -1036,7 +1089,7 @@ function init(data){
 
   const an = document.getElementById('anchor-note');
   if (an) an.innerHTML = D.meta.flash
-    ? `<strong>${D.meta.latestLabel}</strong>, the most recent month with a matching month a year earlier to compare against. ${D.meta.flash.label} is newer and appears in the trend charts, but has no ${D.meta.flash.label.split(' ')[0]}-2025 counterpart in this dataset`
+    ? `<strong>${D.meta.latestLabel}</strong> by default, the most recent month with a matching month a year earlier to compare against. Use the month picker for any other month in the series, ${D.meta.flash.label} included — where a month has no counterpart a year earlier, the year-on-year column is left blank`
     : `<strong>${D.meta.latestLabel}</strong>`;
 
   document.getElementById('footnote').innerHTML =

@@ -360,9 +360,26 @@
       </div>
     </div>
 
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">Cards added — the newest month</div>
+        <div class="chart-sub" id="ccadd-sub"></div>
+        <div class="chart-wrap" style="height:280px"><canvas id="c-cc-add"></canvas></div>
+        <div class="highlights"><div class="highlights-label">Key Highlights</div>
+          <div class="highlight-list" id="hl-ccadd"></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">How hard each card works</div>
+        <div class="chart-sub" id="ccuse-sub"></div>
+        <div class="chart-wrap" style="height:280px"><canvas id="c-cc-use"></canvas></div>
+        <div class="highlights"><div class="highlights-label">Key Highlights</div>
+          <div class="highlight-list" id="hl-ccuse"></div></div>
+      </div>
+    </div>
+
     <div class="full-card">
       <div class="chart-title">Online credit card spend — the leaders and the chasers</div>
-      <div class="chart-sub">Monthly online and e-commerce credit card value, ₹ crore, across ten reporting months</div>
+      <div class="chart-sub" id="cctrend-sub">Monthly online and e-commerce credit card value, ₹ crore</div>
       <div class="chart-wrap" style="height:300px"><canvas id="c-cc-trend"></canvas></div>
       <div class="highlights"><div class="highlights-label">Key Highlights</div>
         <div class="highlight-list" id="hl-cctrend"></div></div>
@@ -571,6 +588,10 @@ const arrow= x => x > 0.05 ? '▲ ' : x < -0.05 ? '▼ ' : '';
 /* ── aggregate helpers ── */
 const T  = p => D.groups.ALL.s[p];
 const ccSpend = v => g(v,'cc_pos_r') + g(v,'cc_onl_r');
+/* every credit-card bucket the RBI reports, not just PoS and online: an issuer
+   that books its volume under "others" is otherwise invisible in any ratio */
+const ccTxnAll = v => g(v,'cc_pos_v') + g(v,'cc_onl_v') + g(v,'cc_oth_v') + g(v,'cc_atm_v');
+const ccValAll = v => g(v,'cc_pos_r') + g(v,'cc_onl_r') + g(v,'cc_oth_r') + g(v,'cc_atm_r');
 const dcSpend = v => g(v,'dc_pos_r') + g(v,'dc_onl_r');
 const digital = v => ccSpend(v) + dcSpend(v);
 const atmCash = v => g(v,'dc_atm_r') + g(v,'cc_atm_r');
@@ -1041,6 +1062,76 @@ function renderCC(){
       scales:{ x:{ ...base.scales.x, ticks:{ ...base.scales.x.ticks, callback:v => v + '%' } },
                y:{ ...base.scales.y, grid:{ display:false }, ticks:{ ...base.scales.y.ticks, autoSkip:false, font:{size:10.5} } } } }
   });
+  /* ── Cards added in the newest month ──────────────────────────────────
+     Absolute net additions, not a percentage, so an issuer coming off a small
+     base neither flatters nor disqualifies itself. This runs on the flash
+     month where there is one, since month-on-month needs no year-ago pair. */
+  const addP = FL || L, addPrev = FL ? FLP : P[P.indexOf(L) - 1];
+  if (addPrev) {
+    const adds = withData(addP)
+      .filter(b => b.s[addPrev] && g(b.s[addP],'cc') > 0)
+      .map(b => ({ n:short(b), full:b.full, grp:b.group,
+                   v:g(b.s[addP],'cc') - g(b.s[addPrev],'cc'),
+                   to:g(b.s[addP],'cc') }))
+      .sort((a, b) => b.v - a.v).slice(0, 10);
+    document.getElementById('ccadd-sub').textContent =
+      `Net credit cards added in ${LBL[P.indexOf(addP)]}, against ${LBL[P.indexOf(addPrev)]}. Ten largest.`;
+    new Chart(document.getElementById('c-cc-add'), {
+      type:'bar',
+      data:{ labels:adds.map(x => x.n), datasets:[{ data:adds.map(x => x.v),
+        backgroundColor:adds.map(x => x.grp === 'PSU' ? C.green : x.grp === 'FRN' ? C.grey : x.grp === 'SFB' ? C.purple : C.blue), borderRadius:3 }] },
+      options:{ ...base, indexAxis:'y',
+        plugins:{ ...base.plugins, tooltip:{ ...base.plugins.tooltip, callbacks:{
+          label:c => `${nd(c.parsed.x,0)} cards added — base now ${lakh(adds[c.dataIndex].to)}` } } },
+        scales:{ x:{ ...base.scales.x, ticks:{ ...base.scales.x.ticks, callback:v => nd(v/1000,0) + 'k' } },
+                 y:{ ...base.scales.y, grid:{ display:false }, ticks:{ ...base.scales.y.ticks, autoSkip:false, font:{size:10.5} } } } }
+    });
+    const sfbAdd = adds.filter(x => x.grp === 'SFB');
+    hl('hl-ccadd', [
+      ['➕', `<strong>${adds[0].full} added the most in ${LBL[P.indexOf(addP)]}</strong>, ${nd(adds[0].v,0)} cards, taking its base to ${lakh(adds[0].to)}.`],
+      sfbAdd.length ? ['🔭', `<strong>${sfbAdd[0].full} added ${nd(sfbAdd[0].v,0)}</strong> on a base of just ${lakh(sfbAdd[0].to)} — more than issuers many times its size. Monthly additions show this where a year-on-year percentage cannot.`] : null,
+      ['📊', `These ten issuers account for ${lakh(adds.reduce((t,x) => t + Math.max(0, x.v), 0))} of the net new cards between them. Ranking on additions rather than growth rate keeps small, fast issuers visible without letting a tiny base top the table.`]
+    ].filter(Boolean));
+  }
+
+  /* ── How hard each card works ─────────────────────────────────────────
+     Transactions per card per month. The RBI publishes the counts and the
+     card base; the ratio is the part that tells you what the card is for. */
+  const useP = FL || L;
+  const use = withData(useP).filter(b => g(b.s[useP],'cc') >= 5e4)
+    .map(b => ({ n:short(b), full:b.full, grp:b.group,
+                 v:ccTxnAll(b.s[useP]) / g(b.s[useP],'cc'),
+                 tk:ccValAll(b.s[useP]) * 1000 / Math.max(1, ccTxnAll(b.s[useP])) }))
+    .filter(x => isFinite(x.v) && x.v > 0)
+    .sort((a, b) => b.v - a.v);
+  const useTop = use.slice(0, 12);
+  const useAll = withData(useP).filter(b => g(b.s[useP],'cc') > 0)
+    .map(b => ccTxnAll(b.s[useP]) / g(b.s[useP],'cc'))
+    .filter(v => isFinite(v) && v > 0).sort((a, b) => a - b);
+  const useMed = { v:useAll[Math.floor(useAll.length/2)] };
+  document.getElementById('ccuse-sub').textContent =
+    `Credit card transactions per card, ${LBL[P.indexOf(useP)]}. Charted: issuers above 50,000 cards. Median ${nd(useMed.v,1)} across all ${useAll.length} issuers reporting cards.`;
+  new Chart(document.getElementById('c-cc-use'), {
+    type:'bar',
+    data:{ labels:useTop.map(x => x.n), datasets:[{ data:useTop.map(x => x.v),
+      backgroundColor:useTop.map(x => x.grp === 'PSU' ? C.green : x.grp === 'FRN' ? C.grey : x.grp === 'SFB' ? C.purple : C.blue), borderRadius:3 }] },
+    options:{ ...base, indexAxis:'y',
+      plugins:{ ...base.plugins, tooltip:{ ...base.plugins.tooltip, callbacks:{
+        label:c => `${nd(c.parsed.x,1)} times a month — average ticket ${rs(useTop[c.dataIndex].tk)}` } } },
+      scales:{ x:{ ...base.scales.x, ticks:{ ...base.scales.x.ticks, callback:v => nd(v,0) + '×' } },
+               y:{ ...base.scales.y, grid:{ display:false }, ticks:{ ...base.scales.y.ticks, autoSkip:false, font:{size:10.5} } } } }
+  });
+  hl('hl-ccuse', [
+    ['🔁', `<strong>${useTop[0].full} runs at ${nd(useTop[0].v,1)} transactions per card a month</strong>, against a median of ${nd(useMed.v,1)} across the ${useAll.length} issuers reporting a card book. Its average ticket is ${rs(useTop[0].tk)}.`],
+    ['🧾', `A high count with a small ticket is a card being used like a wallet rather than a credit line. ${useTop[0].full} at ${rs(useTop[0].tk)} a transaction sits at one end of that; cards averaging several thousand rupees a swipe sit at the other.`],
+    (() => {
+      const sf = useTop.filter(x => x.grp === 'SFB');
+      return ['🏦', sf.length
+        ? `${sf.length === 1 ? 'One of' : sf.length + ' of'} the ${useTop.length} most heavily used card books ${sf.length === 1 ? 'belongs to a small finance bank' : 'belong to small finance banks'} — ${sf.slice(0,3).map(x => x.full).join(', ')}. An issuer with no legacy portfolio to protect can move into low-value, high-frequency credit without cannibalising a book earning interchange on far larger tickets.`
+        : `No small finance bank appears among the ${useTop.length} most heavily used card books this month.`];
+    })()
+  ]);
+
   const shrinking = growth.filter(x => x.v < 0);
   const bigFour = byShare.slice(0,4).map(b => growth.find(x => x.n === b.n)).filter(Boolean).map(x => x.v);
   /* banks that had a card book a year ago and report none now — an exit, which the
