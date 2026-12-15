@@ -428,9 +428,10 @@ const chartDefaults = {
 };
 
 let D, F, P, LBL, BANKS, LATEST, PREV_Y, PREV_Q;
-/* VIEW is the month being shown. It starts at the anchor (the newest month with a
-   same-month pair a year earlier) but the reader can move it to any month in the
-   series, including one too new to have a year-ago comparison. */
+/* VIEW is the month being shown. It starts at the anchor — now simply the newest
+   month, since every month of 2025 is on file and all of 2026 has a year-ago pair —
+   but the reader can move it to any month in the series. The months without a pair
+   are the early-2025 ones, whose 2024 counterparts the RBI series only has quarterly. */
 let VIEW, VIEW_PY;
 const monthsBack = (p, n) => {
   const [y, m] = p.split('-').map(Number);
@@ -649,7 +650,7 @@ function renderH2H(){
   const mn = document.getElementById('month-note');
   if (mn) mn.innerHTML = VIEW_PY
     ? `Showing <strong>${LBL[P.indexOf(VIEW)]}</strong>. Year-on-year compares against ${LBL[P.indexOf(VIEW_PY)]}.`
-    : `Showing <strong>${LBL[P.indexOf(VIEW)]}</strong>, the newest month in the series. It has no counterpart a year earlier, so the year-on-year columns are blank. Month-on-month lines such as “Credit cards added” still work.`;
+    : `Showing <strong>${LBL[P.indexOf(VIEW)]}</strong>. This dataset is monthly from ${LBL[P.indexOf('2025-01')] || LBL[0]} onward but quarterly before that, so this month has no counterpart a year earlier and the year-on-year columns are blank. Month-on-month lines such as “Credit cards added” still work.`;
 
   document.getElementById('cmp-note').innerHTML =
     `Leads are counted on comparable metrics only — average ticket sizes and off-site ATM counts are shown for context but not scored, since a bigger number is not automatically better. ` +
@@ -1088,9 +1089,9 @@ function init(data){
   });
 
   const an = document.getElementById('anchor-note');
-  if (an) an.innerHTML = D.meta.flash
-    ? `<strong>${D.meta.latestLabel}</strong> by default, the most recent month with a matching month a year earlier to compare against. Use the month picker for any other month in the series, ${D.meta.flash.label} included — where a month has no counterpart a year earlier, the year-on-year column is left blank`
-    : `<strong>${D.meta.latestLabel}</strong>`;
+  if (an) an.innerHTML = `<strong>${D.meta.latestLabel}</strong> by default, the newest month on file. `
+    + `Use the month picker for any other month — every month of 2025 and 2026 is here, so the year-on-year column fills in for all of them`
+    + `${D.meta.flash ? `, apart from ${D.meta.flash.label}, which has no counterpart a year earlier yet` : ''}`;
 
   document.getElementById('footnote').innerHTML =
     `<strong>Source:</strong> ${D.meta.source}. Latest month: ${D.meta.latestLabel}. ` +

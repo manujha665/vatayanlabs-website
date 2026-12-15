@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="India Payments Intelligence — RBI ATM, card and UPI data through October 2026">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="India Payments Intelligence — RBI Data to October 2026">
-<meta name="twitter:description" content="Digital payments hit a record 55.0% of value in October 2026, the pre-Diwali peak. Eighteen months of RBI data, visualised.">
+<meta name="twitter:description" content="Digital payments hit a record 55.0% of value in October 2026, the pre-Diwali peak. Twenty-six months of RBI data, visualised.">
 <meta name="twitter:image" content="https://vatayanlabs.com/assets/og/og-india-payments.png">
 <meta name="twitter:image:alt" content="India Payments Intelligence — RBI ATM, card and UPI data through October 2026">
 <link rel="icon" href="/favicon.ico">
@@ -45,7 +45,7 @@
   "@context": "https://schema.org",
   "@type": "Dataset",
   "name": "India Payments Intelligence — RBI ATM, Card and Acceptance Infrastructure Statistics",
-  "description": "Bank-level UPI QR, credit card, debit card and ATM transaction volumes and values from RBI payment system statistics, covering eighteen monthly reporting periods from March 2024 to October 2026 — including India's digital-majority crossover and the festive peak.",
+  "description": "Bank-level UPI QR, credit card, debit card and ATM transaction volumes and values from RBI payment system statistics, covering twenty-six monthly reporting periods from March 2024 to October 2026, monthly throughout 2025 and 2026 — including India's digital-majority crossover and the festive peak.",
   "url": "https://vatayanlabs.com/dashboards/india-payments/",
   "temporalCoverage": "2024-03/2026-10",
   "spatialCoverage": "India",
@@ -226,7 +226,7 @@
 
     <div class="chart-row">
       <div class="chart-card">
-        <div class="chart-title">Digital value vs ATM cash — ten reporting months</div>
+        <div class="chart-title">Digital value vs ATM cash — <span class="pcount">all</span> reporting months</div>
         <div class="chart-sub">Card payment value (credit + debit, PoS + online) against cash pulled out of ATMs, ₹ Lakh Crore</div>
         <div class="legend">
           <span class="legend-item"><span class="legend-dot" style="background:#1a56db"></span>Digital value</span>
@@ -265,7 +265,7 @@
   <!-- ═══════════════════════════════════════════ ALERT SIGNALS -->
   <section class="section" id="sec-signals">
     <div class="insight-banner">
-      <strong>Early warning signals.</strong> These are the patterns in this quarter's return that tend to show up in the data before they show up in a results presentation — concentration, reversal, and divergence.
+      <strong>Early warning signals.</strong> These are the patterns in the latest month's return that tend to show up in the data before they show up in a results presentation — concentration, reversal, and divergence.
     </div>
     <div class="signal-grid" id="signal-cards"></div>
 
@@ -427,7 +427,7 @@
     <div class="chart-row">
       <div class="chart-card">
         <div class="chart-title">Debit cards in force</div>
-        <div class="chart-sub">Total outstanding debit cards, crore, across ten reporting months</div>
+        <div class="chart-sub">Total outstanding debit cards, crore, across <span class="pcount">all</span> reporting months</div>
         <div class="chart-wrap" style="height:250px"><canvas id="c-dc-base"></canvas></div>
         <div class="highlights"><div class="highlights-label">Key Highlights</div>
           <div class="highlight-list" id="hl-dcbase"></div></div>
@@ -651,7 +651,7 @@ function renderOverview(){
       <div style="font-size:13px;color:var(--text2);line-height:1.6">
         Digital value of <strong>${lcr(digital(fl)/CR)}</strong> against ATM cash of <strong>${lcr(atmCash(fl)/CR)}</strong> is the highest digital share in this series,
         and the first reading above 55%. It is also a festive month: the pre-Diwali sales peak is the single biggest spending window in the Indian year.
-        ${peakThen ? `Measured peak against peak — ${peakThenLbl}, the equivalent month before Diwali 2025, against ${flLabel} — digital share moved from ${pc(digShare(peakThen))} to <strong>${pc(digShare(fl))}</strong>, a gain of ${pp(digShare(fl)-digShare(peakThen))}.` : ''}
+        ${peakThen ? `Spending peaked in October in both years, so peak against peak and the same month a year earlier are now the same comparison: ${peakThenLbl} to ${flLabel} took digital share from ${pc(digShare(peakThen))} to <strong>${pc(digShare(fl))}</strong>, a gain of ${pp(digShare(fl)-digShare(peakThen))}.` : ''}
       </div>
       <div style="display:flex;gap:24px;margin-top:14px;flex-wrap:wrap">
         <div><span style="font-size:18px;font-weight:700;color:#0e9f6e">${lcr(digital(fl)/CR)}</span><span style="font-size:11px;color:var(--text3);margin-left:6px">Digital value</span></div>
@@ -661,14 +661,15 @@ function renderOverview(){
       </div>
     </div>
 
-    ${fest ? `<div style="background:#fffbeb;border:1px solid rgba(227,160,8,.35);border-left:3px solid #e3a008;border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:12.5px;color:var(--text2);line-height:1.6">
-      <div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#92400e;margin-bottom:6px">⚠︎ Read the year-on-year numbers with this in mind</div>
+    ${fest ? `<div style="background:#eff6ff;border:1px solid rgba(26,86,219,.3);border-left:3px solid #1a56db;border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:12.5px;color:var(--text2);line-height:1.6">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#1e429f;margin-bottom:6px">📐 How the year-on-year numbers are paired</div>
       Diwali is lunar, so the shopping peak walks across the calendar — <strong>${fest.diwali['2025']}</strong> last year against <strong>${fest.diwali['2026']}</strong> this year.
-      That moved the pre-festive sales peak out of September and into October. September 2025 was a festive-inflated month; September 2026 was not.
-      So the only true same-month pair available in this dataset, ${LBL[P.indexOf(Y)]} against ${LBL[P.indexOf(L)]}, compares a festive base with an ordinary one and shows
-      card value <em>falling</em> — <strong>${chg(yoy(g(T(L),'cc_onl_r'), g(T(Y),'cc_onl_r')))}</strong> on online credit card value.
-      Transaction <em>volume</em> over the same pair, which barely moves with the festival, is <strong>${chg(yoy(g(T(L),'cc_onl_v'), g(T(Y),'cc_onl_v')))}</strong>.
-      Volume is the honest read this year; the value comparisons below carry a calendar artefact, not an economic decline.
+      Every month of 2025 and 2026 is now on file, so the peak can be read off the data rather than inferred: card spend peaked in
+      <strong>${peakThenLbl}</strong> and again in <strong>${flLabel}</strong>. The year-on-year pair used throughout this dashboard is therefore
+      like-for-like on the festive calendar, and online credit card value over it reads <strong>${chg(yoy(g(T(L),'cc_onl_r'), g(T(Y),'cc_onl_r')))}</strong>
+      against volume of <strong>${chg(yoy(g(T(L),'cc_onl_v'), g(T(Y),'cc_onl_v')))}</strong>.
+      ${P.includes('2026-09') && P.includes('2025-09') ? `This matters because the quarter-end series this dashboard previously ran on had to anchor on September, which paired a festive-inflated September 2025 against an ordinary September 2026 and made the same metric read
+      <strong>${chg(yoy(g(T('2026-09'),'cc_onl_r'), g(T('2025-09'),'cc_onl_r')))}</strong> — a calendar artefact, not an economic decline.` : ''}
     </div>` : ''}`;
 
   document.getElementById('ov-banner').innerHTML =
@@ -705,7 +706,14 @@ function renderOverview(){
   hl('hl-stack', [
     ['📈', `Digital value is <strong>${chg(yoy(digNow, digY))} year on year</strong> at ${lcr(digNow)}, against ATM cash ${chg(yoy(atmNow, atmY))} at ${lcr(atmNow)}. Both are depressed by the festival shift described above — ${LBL[P.indexOf(Y)]} was a pre-Diwali peak and ${LBL[P.indexOf(L)]} was not. Card <em>volumes</em> over the same pair rose ${chg(yoy(g(now,'cc_pos_v')+g(now,'cc_onl_v'), g(lastY,'cc_pos_v')+g(lastY,'cc_onl_v')))}.`],
     ['🏆', `Digital now leads cash by <strong>${lcr(Math.abs(digNow-atmNow))}</strong>. In ${LBL[0]} cash led digital by ${lcr(Math.abs(atmCash(first)/CR - digital(first)/CR))} — the gap has not just closed, it has reversed.`],
-    ['📅', `Digital share has now held above 50% for <strong>${streak} consecutive readings</strong>, from ${LBL[P.length-streak]} onward. ${streak < P.length ? `The last reading below the line was ${LBL[P.length-streak-1]} at ${pc(digShare(T(P[P.length-streak-1])))}, in the seasonally cash-heavy stretch after December.` : ''} Its softest in that run was ${LBL[P.indexOf(weakest.p)]} at ${pc(weakest.s)} — still a majority.`],
+    ['📅', (() => {
+      /* every month of 2025 and 2026 is on file, so the crossing and every relapse
+         can be read off the series instead of inferred from quarter ends */
+      const firstUp = P.find(p => digShare(T(p)) >= 50);
+      const below = P.filter(p => digShare(T(p)) < 50);
+      const lastBelow = below.length ? below[below.length-1] : null;
+      return `Digital share has now held above 50% for <strong>${streak} consecutive readings</strong>, from ${LBL[P.length-streak]} onward. It first touched the line far earlier, in ${LBL[P.indexOf(firstUp)]} at ${pc(digShare(T(firstUp)))}, then lost it ${below.length - P.indexOf(firstUp)} more times${lastBelow ? ` — most recently ${LBL[P.indexOf(lastBelow)]} at ${pc(digShare(T(lastBelow)))}` : ''}. The monthly series shows those relapses; a quarter-end series hides them. Its softest reading in the current run was ${LBL[P.indexOf(weakest.p)]} at ${pc(weakest.s)} — still a majority.`;
+    })()],
     ['🔮', `Share has added <strong>${pp(digShare(now)-digShare(first))}</strong> across ${P.length} reporting months, and ${FL ? `the ${D.meta.flash.label} peak has already touched ${pc(digShare(T(FL)))}` : 'the peaks keep climbing'}. The open question is no longer direction but whether an ordinary, non-festive month can hold above 55%.`]
   ]);
 
@@ -832,7 +840,7 @@ function renderSignals(){
     </div>`).join('');
 
   document.getElementById('sig-cash-sub').textContent =
-    'ATM cash withdrawn against total credit card spend, ₹ Lakh Crore, across ten reporting months';
+    `ATM cash withdrawn against total credit card spend, ₹ Lakh Crore, across ${P.length} reporting months`;
   new Chart(document.getElementById('c-sig-cash'), {
     type:'line',
     data:{ labels:LBL, datasets:[
@@ -916,7 +924,13 @@ function renderDigital(){
   const peak = P.map(p => ({ p, s:digShare(T(p)) })).sort((a,b) => b.s - a.s)[0];
 
   document.getElementById('dig-banner').innerHTML =
-    `<strong>The question this quarter answers:</strong> was the September 2025 crossover real? Digital share peaked at ${pc(peak.s)} in that festive quarter, then fell back below it twice. ${D.meta.latestLabel} reads ${pc(shareNow)} with no festive lift at all — which makes the majority structural rather than seasonal.`;
+    (() => {
+      const firstUp  = P.find(p => digShare(T(p)) >= 50);
+      const relapses = P.slice(P.indexOf(firstUp)).filter(p => digShare(T(p)) < 50).length;
+      let run = 0;
+      for (let i = P.length - 1; i >= 0 && digShare(T(P[i])) >= 50; i--) run++;
+      return `<strong>The question the monthly data answers:</strong> when did cash actually lose the majority, and did it stay lost? Digital share first crossed 50% in <strong>${LBL[P.indexOf(firstUp)]}</strong> at ${pc(digShare(T(firstUp)))}, slipped back below it ${relapses} times over the year that followed, and has held the line for the last <strong>${run} readings</strong>. ${D.meta.latestLabel} reads ${pc(shareNow)}, the highest in the series — and the run has now outlasted the relapses, which is what makes the majority structural rather than seasonal.`;
+    })();
 
   stories('dig-stories', [
     { tone:'up',   num:chg(yoy(digital(now), digital(lastY))),
@@ -952,7 +966,10 @@ function renderDigital(){
     ['📅', `The December and March dips are seasonal, not directional — advance tax, year-end settlements and cash salary cycles lift ATM withdrawals every Q3 and Q4. On a like-for-like same-month basis, outside the festival distortion, the trend has not turned down once.`],
     ['📐', `Year on year the share moved <strong>${pp(shareNow - shareY)}</strong>, from ${pc(shareY)} to ${pc(shareNow)}. Across all ${P.length} periods it is ${pp(shareNow - digShare(first))}.`],
     ['💡', (digital(now) >= digital(lastY))
-      ? `Credit cards did <strong>more than all</strong> of the work. Credit card value added ${rcr((ccSpend(now)-ccSpend(lastY))/CR)} over the year while debit card spending moved ${rcr((dcSpend(now)-dcSpend(lastY))/CR)}, for a net digital gain of ${rcr((digital(now)-digital(lastY))/CR)}.`
+      ? (() => {
+          const dcD = (dcSpend(now)-dcSpend(lastY))/CR;
+          return `Credit cards did <strong>more than all</strong> of the work. Credit card value added ${rcr((ccSpend(now)-ccSpend(lastY))/CR)} over the year while debit card spending ${dcD < 0 ? `fell ${rcr(Math.abs(dcD))}` : `added ${rcr(dcD)}`}, for a net digital gain of ${rcr((digital(now)-digital(lastY))/CR)}.`;
+        })()
       : `On value this pair goes backwards — credit card value down ${rcr(Math.abs(ccSpend(now)-ccSpend(lastY))/CR)} and debit down ${rcr(Math.abs(dcSpend(now)-dcSpend(lastY))/CR)} — but that is the festival shift, not demand. Credit card <strong>transactions</strong> rose ${chg(yoy(g(now,'cc_pos_v')+g(now,'cc_onl_v'), g(lastY,'cc_pos_v')+g(lastY,'cc_onl_v')))} over the same pair and the card base grew ${chg(yoy(g(now,'cc'), g(lastY,'cc')))}. Volume is what is actually compounding.`]
   ]);
 
@@ -1017,7 +1034,16 @@ function renderCC(){
   const spendNow = ccSpend(now), spendY = ccSpend(lastY);
 
   document.getElementById('cc-banner').innerHTML =
-    `<strong>Credit cards are where the payments business is being fought.</strong> ${cr(total)} cards outstanding, ${chg(yoy(total, g(lastY,'cc')))} year on year, with ${byShare[0].full} on ${pc(100*byShare[0].v/total)} share. But the base is growing faster than the spend on it — the average card is being used more often for less.`;
+    `<strong>Credit cards are where the payments business is being fought.</strong> ${cr(total)} cards outstanding, ${chg(yoy(total, g(lastY,'cc')))} year on year, with ${byShare[0].full} on ${pc(100*byShare[0].v/total)} share. ${(() => {
+      /* on the quarter-end pairing this always read as a decline; on a like-for-like
+         month pair it can go either way, so let the data pick the sentence */
+      const spc  = yoy(ccSpend(now)/total, ccSpend(lastY)/g(lastY,'cc'));
+      const tpc  = yoy(ccTxnAll(now)/total, ccTxnAll(lastY)/g(lastY,'cc'));
+      const tick = yoy(ccSpend(now)/ccTxnAll(now), ccSpend(lastY)/ccTxnAll(lastY));
+      return spc < 0
+        ? `But the base is growing faster than the spend on it — spend per card is ${chg(spc)} while transactions per card are ${chg(tpc)}. The average card is being used more often for less.`
+        : `Spend per card is ${chg(spc)} and transactions per card ${chg(tpc)}, so the base and the spend on it are growing together — but the average ticket is ${chg(tick)}, which is the same shift towards smaller, more frequent payments seen in a slower form.`;
+    })()}`;
 
   const onlShareNow = 100*g(now,'cc_onl_r')/spendNow, onlShareY = 100*g(lastY,'cc_onl_r')/spendY;
   kpis('cc-kpis', [
@@ -1162,7 +1188,7 @@ function renderCC(){
   hl('hl-cctrend', [
     ['🥇', `<strong>${o0.full} remains the largest online card book</strong> at ${rcr(g(o0.s[L],'cc_onl_r')/CR)} a month, ${chg(yoy(g(o0.s[L],'cc_onl_r'), g(o0.s[Y],'cc_onl_r')))} year on year.`],
     ['⚡', `<strong>${o1.full} is closing the gap</strong> at ${rcr(g(o1.s[L],'cc_onl_r')/CR)}, up ${chg(yoy(g(o1.s[L],'cc_onl_r'), g(o1.s[Y],'cc_onl_r')))}. On this trajectory the distance at the top narrows materially within two years.`],
-    ['📊', `Note how uneven these lines are month to month. Online card value swings hard with festive and sale cycles, which is exactly why the like-for-like June-to-June comparison used across this dashboard matters more than sequential quarters.`]
+    ['📊', `Note how uneven these lines are month to month. Online card value swings hard with festive and sale cycles, which is exactly why the like-for-like ${LBL[P.indexOf(Y)]}-to-${LBL[P.indexOf(L)]} comparison used across this dashboard matters more than sequential months.`]
   ]);
 
   const spc = list.filter(b => g(b.s[L],'cc') > 1e6)
@@ -1201,7 +1227,7 @@ function renderUPI(){
     { tone:'warn', num:n0(qrTot/g(now,'pos')) + '×',
       desc:`There are now ${n0(qrTot/g(now,'pos'))} UPI QR codes for every PoS terminal in India. Acceptance has been rebuilt around a printed sticker instead of a leased machine.` },
     { tone:'purple', num:cr(qrTot - g(first,'upi_qr')),
-      desc:`QR codes added since ${LBL[0]} — more acceptance points created in ten reporting months than the entire ATM network has managed in four decades.` }
+      desc:`QR codes added since ${LBL[0]} — more acceptance points created in ${P.length} reporting months than the entire ATM network has managed in four decades.` }
   ]);
 
   const top = qr.slice(0, 10);
@@ -1603,14 +1629,18 @@ function init(data){
   F = Object.fromEntries(D.fields.map((f,i) => [f,i]));
   P = D.periods; LBL = D.labels; BANKS = D.banks;
   L = D.meta.latest; Y = D.meta.prevYear; Q = D.meta.prevQuarter;
-  // FL is the newest month on file. It leads the page, but it has no
-  // same-month counterpart a year back, so the analysis still anchors on L.
+  // FL is the escape hatch for a newest month with no same-month counterpart a
+  // year back: it leads the page while the analysis anchors on L. With every month
+  // of 2025 on file nothing needs it, so meta.flash is absent and FL stays null.
+  // It is left in place for the next month that lands before its pair does.
   FL = D.meta.flash ? D.meta.flash.period : null;
   FLP = D.meta.flash ? D.meta.flash.prev : null;
 
   document.getElementById('boot').style.display = 'none';
   document.getElementById('page-sub').textContent =
     `RBI ATM & Card Statistics — ${LBL[0]} to ${LBL[LBL.length-1]}, ${BANKS.length} institutions. Year-on-year figures compare the same calendar month a year apart; where the festival calendar has shifted between them, that is called out in place.`;
+
+  document.querySelectorAll('.pcount').forEach(e => { e.textContent = P.length; });
 
   document.querySelectorAll('.nav-btn[data-sec]').forEach(b => {
     b.onclick = () => showSection(b.dataset.sec, b);
