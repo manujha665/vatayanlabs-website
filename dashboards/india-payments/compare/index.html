@@ -992,7 +992,9 @@ function syncURL(){
   const u = new URL(location.href);
   u.searchParams.set('a', A_KEY); u.searchParams.set('b', B_KEY);
   u.searchParams.set('m', VIEW);
-  history.replaceState(null, '', u);
+  /* URLSearchParams writes a space as "+", which some editors then re-encode to
+     "%2B" and break. "%20" means a space everywhere and survives the round trip. */
+  history.replaceState(null, '', u.pathname + '?' + u.searchParams.toString().replace(/\+/g, '%20') + u.hash);
 }
 
 function switchTab(id){
@@ -1015,11 +1017,27 @@ function init(data){
   document.getElementById('page-sub').textContent =
     `Every scheduled bank, ${LBL[0]} to ${LBL[LBL.length-1]} — RBI ATM, acceptance-infrastructure and card statistics. ${BANKS.length} institutions, ${P.length} reporting months.`;
 
-  /* default pair, overridable by ?a=&b= */
+  /* Default pair, overridable by ?a=&b=.
+     Resolved tolerantly rather than by exact key. Some article and post editors
+     percent-encode the "+" in a query string, so a link written as ?a=HDFC+BANK
+     arrives as the literal "HDFC%2BBANK"; an exact match then failed and the page
+     silently fell back to the default pair, which looked like the link being
+     ignored. So: treat "+" as a space, ignore case and punctuation, match a bank's
+     key or either of its display names, and accept an unambiguous prefix — which
+     makes short, readable links like ?a=hdfc&b=slice work as well. */
   const q = new URLSearchParams(location.search);
-  const has = k => BANKS.some(b => b.key === k && b.s[LATEST]);
-  A_KEY = has(q.get('a')) ? q.get('a') : 'HDFC BANK';
-  B_KEY = has(q.get('b')) ? q.get('b') : 'ICICI BANK';
+  const norm = v => (v || '').replace(/\+/g, ' ').replace(/[^a-z0-9]+/gi, ' ').trim().toUpperCase();
+  const pickBank = (raw, fallback) => {
+    const n = norm(raw);
+    if (!n) return fallback;
+    const live = BANKS.filter(b => b.s[LATEST]);
+    const exact = live.find(b => norm(b.key) === n || norm(b.full) === n || norm(b.name) === n);
+    if (exact) return exact.key;
+    const pre = live.filter(b => norm(b.key).startsWith(n) || norm(b.full).startsWith(n) || norm(b.name).startsWith(n));
+    return pre.length === 1 ? pre[0].key : fallback;
+  };
+  A_KEY = pickBank(q.get('a'), 'HDFC BANK');
+  B_KEY = pickBank(q.get('b'), 'ICICI BANK');
   VIEW = P.includes(q.get('m')) ? q.get('m') : LATEST;
   VIEW_PY = prevIn(VIEW, 12);
 
@@ -1030,10 +1048,11 @@ function init(data){
   selB.onchange = () => { B_KEY = selB.value; renderH2H(); };
 
   const selM2 = document.getElementById('sel-month');
-  selM2.innerHTML = P.slice().reverse().map(pp => {
-    const tag = pp === LATEST ? ' — anchor' : (prevIn(pp, 12) ? '' : ' — no YoY pair');
-    return `<option value="${pp}"${pp === VIEW ? ' selected' : ''}>${LBL[P.indexOf(pp)]}${tag}</option>`;
-  }).join('');
+  /* plain month labels — the picker reads as a list of months, nothing else. Whether a
+     month has a year-ago counterpart is already said in the note under the selectors. */
+  selM2.innerHTML = P.slice().reverse().map(pp =>
+    `<option value="${pp}"${pp === VIEW ? ' selected' : ''}>${LBL[P.indexOf(pp)]}</option>`
+  ).join('');
   selM2.onchange = () => { VIEW = selM2.value; VIEW_PY = prevIn(VIEW, 12); renderH2H(); };
   document.getElementById('swap').onclick = () => {
     [A_KEY, B_KEY] = [B_KEY, A_KEY];
