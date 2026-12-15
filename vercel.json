@@ -216,5 +216,11 @@
       "destination": "/dashboards/indian-banks/",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/dashboards/india-payments/compare/:pair/",
+      "destination": "/dashboards/india-payments/compare/"
+    }
   ]
 }

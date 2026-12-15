@@ -994,7 +994,13 @@ function syncURL(){
   u.searchParams.set('m', VIEW);
   /* URLSearchParams writes a space as "+", which some editors then re-encode to
      "%2B" and break. "%20" means a space everywhere and survives the round trip. */
-  history.replaceState(null, '', u.pathname + '?' + u.searchParams.toString().replace(/\+/g, '%20') + u.hash);
+  /* On a pretty /compare/a-vs-b/ URL, keep the path and carry only the month, so
+     the address bar still reads as the shareable link the reader arrived on. */
+  const onPair = !/\/compare\/?$/.test(u.pathname);
+  const qs = onPair
+    ? (VIEW === LATEST ? '' : 'm=' + VIEW)
+    : u.searchParams.toString().replace(/\+/g, '%20');
+  history.replaceState(null, '', u.pathname + (qs ? '?' + qs : '') + u.hash);
 }
 
 function switchTab(id){
@@ -1036,8 +1042,18 @@ function init(data){
     const pre = live.filter(b => norm(b.key).startsWith(n) || norm(b.full).startsWith(n) || norm(b.name).startsWith(n));
     return pre.length === 1 ? pre[0].key : fallback;
   };
-  A_KEY = pickBank(q.get('a'), 'HDFC BANK');
-  B_KEY = pickBank(q.get('b'), 'ICICI BANK');
+  /* A pair may also be named in the path: /compare/hdfc-vs-slice/. LinkedIn strips
+     the query string from article links, so ?a=&b= never reaches the page and it
+     fell back to the default pair. A path carries no query to strip. vercel.json
+     rewrites /compare/<anything>/ to this page, so the slug is simply read off
+     location.pathname. The query string still works and wins when both are given. */
+  const slug = (location.pathname.replace(/\/+$/, '').split('/').pop() || '').toLowerCase();
+  const pair = slug === 'compare' ? null : slug.split(/-vs-|-v-/);
+  const pathA = pair && pair.length === 2 ? pair[0].replace(/-/g, ' ') : null;
+  const pathB = pair && pair.length === 2 ? pair[1].replace(/-/g, ' ') : null;
+
+  A_KEY = pickBank(q.get('a') || pathA, 'HDFC BANK');
+  B_KEY = pickBank(q.get('b') || pathB, 'ICICI BANK');
   VIEW = P.includes(q.get('m')) ? q.get('m') : LATEST;
   VIEW_PY = prevIn(VIEW, 12);
 
@@ -1122,7 +1138,7 @@ function init(data){
   renderH2H();
 }
 
-fetch('../payments-data.json')
+fetch('/dashboards/india-payments/payments-data.json')
   .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
   .then(init)
   .catch(e => {
