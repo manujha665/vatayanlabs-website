@@ -40,6 +40,7 @@
 ## About
 
 - [About Vatayan Labs and the author](https://vatayanlabs.com/about/)
+- [The N-Factor](https://vatayanlabs.com/newsletter/the-n-factor/2026-12-19/): Weekly Saturday issue on what became new in Indian equities: stocks newly entering growth, breakout, leadership and institutional-buying lists versus the previous week, read through seven lenses (earnings power, margin run-rate, new highs and catalysts, supply-demand, market leaders, institutional owners, market trend). Tabs reader, dashboard and an A4 PDF. Data from StockScans. Latest issue: week to 19 December 2026.
 - [Newsletter](https://vatayanlabs.com/newsletter/) (also on Substack: https://curiousinvestinginsights.substack.com/)
 - [RSS feed](https://vatayanlabs.com/feed.xml)
 

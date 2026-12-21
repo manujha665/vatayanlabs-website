@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/logo-badge.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Newsletter — Vatayan Labs</title>
-<meta name="description" content="The Watchlist, the weekly Vatayan Labs newsletter. Markets. Signals. Perspectives. Indian market flows, breadth and rotation, the US week, plus long-form research on banking, payments and markets.">
+<meta name="description" content="The Watchlist and The N-Factor, the weekly Vatayan Labs newsletters. Markets. Signals. Perspectives. Indian market flows, breadth and rotation, the US week, plus long-form research on banking, payments and markets.">
 <link rel="canonical" href="https://vatayanlabs.com/newsletter/">
 <meta property="og:title" content="Newsletter — Vatayan Labs">
 <meta property="og:description" content="The Watchlist: Markets. Signals. Perspectives. Indian market flows, breadth and rotation, the US week, plus long-form research on banking, payments and markets.">
@@ -35,6 +35,25 @@
 <meta name="twitter:image" content="https://vatayanlabs.com/assets/og/og-newsletter.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=20261129">
+<style>
+/* The Watchlist: latest issue as a detailed infographic, earlier issues as portrait thumbnails */
+.wl-hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-md);margin-top:14px}
+.wl-hero-img{display:block;background:#fff}
+.wl-hero-img img{display:block;width:100%;height:auto}
+.wl-hero-text{padding:34px 34px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.wl-hero-text h3{font-size:26px;line-height:1.2;letter-spacing:-.5px;font-weight:800}
+.wl-hero-text p{font-size:15px;color:var(--text-muted);line-height:1.6}
+.wl-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.wl-prev-h{margin:34px 0 12px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted)}
+.wl-strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 14px}
+.wl-thumb{flex:0 0 190px;scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:8px}
+.wl-cover{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#fff;box-shadow:var(--shadow-sm,0 1px 3px rgba(15,23,42,.08));transition:transform .15s,box-shadow .15s,border-color .15s}
+.wl-cover img{display:block;width:100%;height:auto;aspect-ratio:595/842;object-fit:cover}
+.wl-thumb:hover .wl-cover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--blue-light)}
+.wl-t{font-size:14px;font-weight:700;line-height:1.3;letter-spacing:-.2px}
+.wl-d{font-size:12px;color:var(--text-faint,#94a3b8)}
+@media(max-width:820px){.wl-hero{grid-template-columns:1fr}.wl-hero-text{padding:22px}.wl-thumb{flex-basis:150px}}
+</style>
 </head>
 <body>
 
@@ -72,33 +91,51 @@
     <p class="section-label" style="margin:-4px 0 10px;">Markets. Signals. Perspectives.</p>
     <p>What the week did to the Indian market: FII and DII flows, market breadth, which sectors and industries are gaining or losing strength, the US week and Korea&rsquo;s read-through, a weekly data pack of screens, and a ten-signal scorecard on whether the market has changed regime.</p>
     <!-- MRN:START -->
-    <div class="card-grid">
-      <a class="card" href="/newsletter/the-watchlist/2026-12-18/">
-        <span class="card-kicker">Latest issue · Week ending 18 December 2026</span>
+    <div class="wl-hero">
+      <a class="wl-hero-img" href="/newsletter/the-watchlist/2026-12-18/"><img src="/assets/newsletter/watchlist-2026-12-18-hero.png" alt="The Watchlist, week ending 18 December 2026: Foreigners buy, the crowd still thins" width="1500" height="1000"></a>
+      <div class="wl-hero-text">
+        <span class="card-kicker">Latest · Week ending 18 December 2026</span>
         <h3>Foreigners buy, the crowd still thins</h3>
         <p>Foreigners bought. The market did not follow. FIIs are buying again, but breadth is not following. Three signals in place, five mixed, two missing. The count improved because the flow signals did; the breadth signals did not.</p>
-        <span class="card-meta">Read online · PDF 2.5 MB</span>
+        <div class="wl-btns"><a class="btn btn-primary" href="/newsletter/the-watchlist/2026-12-18/">Read the issue</a><a class="btn btn-secondary" href="/newsletter/the-watchlist/2026-12-18/Vatayan_Labs_The_Watchlist_18Dec2026.pdf" download>PDF (2.5 MB)</a></div>
+      </div>
+    </div>
+    <h3 class="wl-prev-h">Previous weeks</h3>
+    <div class="wl-strip">
+      <a class="wl-thumb" href="/newsletter/the-watchlist/2026-12-11/">
+        <span class="wl-cover"><img src="/assets/newsletter/watchlist-2026-12-11-cover.jpg" alt="Cover of The Watchlist, week ending 11 December 2026" loading="lazy" width="595" height="842"></span>
+        <span class="wl-t">The Nifty rises, the crowd thins</span>
+        <span class="wl-d">Week ending 11 Dec 2026 · PDF 2.0 MB</span>
       </a>
-      <a class="card" href="/newsletter/the-watchlist/2026-12-11/">
-        <span class="card-kicker">Back issue · Week ending 11 December 2026</span>
-        <h3>The Nifty rises, the crowd thins</h3>
-        <p>The index rose. Fewer stocks came with it. The index rose on domestic money and fewer stocks. Three signals in place, three mixed, four missing, one step back from last week.</p>
-        <span class="card-meta">Read online · PDF 2.0 MB</span>
+      <a class="wl-thumb" href="/newsletter/the-watchlist/2026-12-04/">
+        <span class="wl-cover"><img src="/assets/newsletter/watchlist-2026-12-04-cover.jpg" alt="Cover of The Watchlist, week ending 4 December 2026" loading="lazy" width="595" height="842"></span>
+        <span class="wl-t">The flows pause, the index doesn’t</span>
+        <span class="wl-d">Week ending 4 Dec 2026 · PDF 2.0 MB</span>
       </a>
-      <a class="card" href="/newsletter/the-watchlist/2026-12-04/">
-        <span class="card-kicker">Back issue · Week ending 4 December 2026</span>
-        <h3>The flows pause, the index doesn’t</h3>
-        <p>The foreign buyer slowed. The market held anyway. The market held up without the foreign buyer. Four signals in place, three mixed, three missing: breadth improved as the flow signal weakened.</p>
-        <span class="card-meta">Read online · PDF 2.0 MB</span>
-      </a>
-      <a class="card" href="/newsletter/the-watchlist/2026-11-27/">
-        <span class="card-kicker">Back issue · Week ending 27 November 2026</span>
-        <h3>The index pauses, the flows don’t</h3>
-        <p>The index rested. The buyers did not. Leadership has changed regime. The market has not yet. Four signals in place, four mixed, two missing.</p>
-        <span class="card-meta">Read online · PDF 1.3 MB</span>
+      <a class="wl-thumb" href="/newsletter/the-watchlist/2026-11-27/">
+        <span class="wl-cover"><img src="/assets/newsletter/watchlist-2026-11-27-cover.jpg" alt="Cover of The Watchlist, week ending 27 November 2026" loading="lazy" width="595" height="842"></span>
+        <span class="wl-t">The index pauses, the flows don’t</span>
+        <span class="wl-d">Week ending 27 Nov 2026 · PDF 1.3 MB</span>
       </a>
     </div>
     <!-- MRN:END -->
+  </section>
+
+  <section class="section">
+    <div class="section-label">Weekly · every Saturday</div>
+    <h2>The N-Factor</h2>
+    <p class="section-label" style="margin:-4px 0 10px;">What became new this week.</p>
+    <p>Most screens tell you what is already true. The N-Factor looks only for what changed: stocks that newly entered a growth, breakout, leadership or institutional-buying list since last week, read through seven lenses (earnings power, margins, new highs, supply-demand, market leaders, institutional owners and the market trend). Names that light up several lenses at once lead the issue. Read it as tabs or a dashboard, or download the PDF.</p>
+    <!-- NFX:START -->
+    <div class="card-grid">
+      <a class="card" href="/newsletter/the-n-factor/2026-12-19/">
+        <span class="card-kicker">Latest issue · Week to 19 December 2026</span>
+        <h3>Uptrend under pressure, and weaker than last week</h3>
+        <p>Net new highs turned negative and Outperforming industries fell from 53 to 23. Honasa, Shaily Engineering and Gala Precision hit the most lenses; private financials and exchanges replaced PSU banks among the new 3-month leaders.</p>
+        <span class="card-meta">Read online · Dashboard · PDF 942 KB</span>
+      </a>
+    </div>
+    <!-- NFX:END -->
   </section>
 
   <section class="section">

@@ -140,6 +140,9 @@ def card(path, kicker, headline, subtitle, url='vatayanlabs.com'):
     return path
 
 CARDS = [
+    ('og-n-factor-2026-12-19.png', 'The N-Factor · Week to 19 December 2026',
+     'What became new in Indian equities this week',
+     'Seven lenses: earnings, margins, new highs, supply-demand, leaders, institutions and the market trend. Uptrend under pressure.'),
     ('og-tools.png', 'Tools',
      'Calculators that show their working',
      'Every assumption visible and editable. Every cost counted on both sides of the comparison.'),
