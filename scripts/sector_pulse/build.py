@@ -28,6 +28,7 @@ def dated(sub):
 def load_indices():
     want = {s["index"].lower(): s["index"] for s in SECTORS}
     want[BENCH.lower()] = BENCH
+    want["nifty 50"] = "Nifty 50"
     series = {n: {} for n in want.values()}
     for day, path in dated("idx"):
         for row in csv.DictReader(path.open(encoding="utf-8-sig")):
@@ -147,7 +148,8 @@ def track_record(series, bench, last):
     for o in obs:
         years.setdefault(o["d"][:4], []).append(o)
     by_year = {y: {g: stats([o for o in rows if o["g"] == g], "f3") for g in groups} for y, rows in years.items()}
-    return {"groups": groups, "byYear": by_year, "first": min(o["d"] for o in obs),
+    every = {k: stats(obs, k) for k in ("f1", "f3")}
+    return {"all": every, "groups": groups, "byYear": by_year, "first": min(o["d"] for o in obs),
             "last": max(o["d"] for o in obs if "f1" in o)}
 
 
@@ -295,6 +297,8 @@ def main():
         "weeks": [w.isoformat() for w in weeks],
         "bench": {"name": BENCH, "level": bench.val[-1][0], "ret": {p: r2(bench.ret(last, p)) for p in PERIODS},
                   "weekly": [bench.close(w) for w in weeks]},
+        "bench50": {"name": "Nifty 50", "level": raw["Nifty 50"][last][0],
+                    "ret": {p: r2(Series(raw["Nifty 50"]).ret(last, p)) for p in PERIODS}},
         "sectors": sectors,
         "record": track_record(series, bench, last),
         "stockscans": extra,

@@ -28,8 +28,10 @@
     const cheap = s.filter(x => x.pe && x.pe.pct <= 20), dear = s.filter(x => x.pe && x.pe.pct >= 80);
     const m = D.stockscans.market;
     const r = D.record.groups;
+    const gap50 = x => x.ret['3M'] - D.bench50.ret['3M'];
     const read = [
       `<b>${ahead.length} of ${s.length}</b> sectors beat the Nifty 500 over 3 months. Strongest: ${name(s[0])} (${signed(gap(s[0], '3M'), ' pp')}). Weakest: ${name(s[s.length - 1])} (${signed(gap(s[s.length - 1], '3M'), ' pp')}).`,
+      `<b>${s.filter(x => gap50(x) > 0).length} of ${s.length}</b> sectors beat the Nifty 50 over 3 months. The Nifty 50 returned ${signed(D.bench50.ret['3M'])} against ${signed(D.bench.ret['3M'])} for the Nifty 500. Groups and gaps on this page are measured against the Nifty 500.`,
       `<b>Broad leadership</b> (ahead of the market, with at least 7 in 10 members also ahead): ${list(broad)}.`,
       `<b>Narrow leadership</b> (ahead of the market, but most members are not): ${list(narrow)}.`,
       `<b>Cheap against own 5 years</b> (P/E in bottom fifth): ${list(cheap)}. <b>Expensive</b> (top fifth): ${list(dear)}.`,
@@ -59,7 +61,8 @@
     const mx = Math.max(...xs) * 1.12, my = Math.max(...ys) * 1.12;
     const X = v => W / 2 + v / mx * (W / 2 - P), Y = v => H / 2 - v / my * (H / 2 - P);
     // Dots count as occupied space, so no label is drawn over a neighbour.
-    const placed = pts.map(s => ({x: X(s.trail.at(-1)[1]) - 7, y: Y(s.trail.at(-1)[2]) + 4, w: 14}));
+    const radius = s => 2.2 * Math.sqrt(s.stocks.length);
+    const placed = pts.map(s => { const r = radius(s); return {x: X(s.trail.at(-1)[1]) - r, y: Y(s.trail.at(-1)[2]) + 4, w: 2 * r}; });
     let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sector rotation map">
       <line x1="${P}" x2="${W - P}" y1="${H / 2}" y2="${H / 2}" stroke="#cbd5e1"/><line y1="${P}" y2="${H - P}" x1="${W / 2}" x2="${W / 2}" stroke="#cbd5e1"/>
       <text x="${W - P}" y="${P - 14}" text-anchor="end">AHEAD AND GAINING</text><text x="${P}" y="${P - 14}">BEHIND BUT IMPROVING</text>
@@ -67,18 +70,18 @@
       <text x="${W - P}" y="${H / 2 - 6}" text-anchor="end">3M gap +${mx.toFixed(0)} pp</text><text x="${W / 2 + 6}" y="${P + 4}">4-week change +${my.toFixed(0)} pp</text>`;
     [...pts].sort((a, b) => b.trail.at(-1)[2] - a.trail.at(-1)[2]).forEach(s => {
       const [, x, y] = s.trail.at(-1), on = state.pick === s.id, dim = state.pick && !on;
-      const px = X(x), py = Y(y), left = px > W * .72;
+      const px = X(x), py = Y(y), left = px > W * .72, r = radius(s);
       let ly = py + 4;
-      const lx = left ? px - 9 : px + 9, w = s.name.length * 6.2, x0 = left ? lx - w : lx;
+      const lx = left ? px - r - 3 : px + r + 3, w = s.name.length * 6.2, x0 = left ? lx - w : lx;
       for (let i = 0; i < 16 && placed.some(p => Math.abs(p.y - ly) < 12 && x0 < p.x + p.w && p.x < x0 + w); i++) ly += 12;
       placed.push({x: x0, y: ly, w});
       // A label pushed away from its dot gets a leader line, so it cannot be misread.
-      if (ly - py > 6) svg += `<line x1="${px}" y1="${py + 7}" x2="${lx}" y2="${ly - 4}" stroke="#94a3b8" opacity="${dim ? .25 : 1}"/>`;
+      if (ly - py > 6) svg += `<line x1="${px}" y1="${py + r + 1}" x2="${lx}" y2="${ly - 4}" stroke="#94a3b8" opacity="${dim ? .25 : 1}"/>`;
       if (on) svg += `<polyline fill="none" stroke="${INK[s.group]}" stroke-width="2" points="${s.trail.map(t => X(t[1]) + ',' + Y(t[2])).join(' ')}"/>` +
         s.trail.slice(0, -1).map(t => `<circle cx="${X(t[1])}" cy="${Y(t[2])}" r="3" fill="${INK[s.group]}" data-tip="${day(t[0])}: gap ${sign(t[1])} pp, change ${sign(t[2])} pp"/>`).join('');
-      svg += `<g opacity="${dim ? .25 : 1}" data-pick="${s.id}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="12" fill="transparent"/><circle cx="${px}" cy="${py}" r="6" fill="${INK[s.group]}" stroke="#fff" stroke-width="2" data-tip="${esc(s.name)} · ${s.group}<br>3M gap ${sign(x)} pp · 4-week change ${sign(y)} pp"/><text x="${lx}" y="${ly}" text-anchor="${left ? 'end' : 'start'}" style="fill:#0f172a;font-weight:${on ? 700 : 500}">${esc(s.name)}</text></g>`;
+      svg += `<g opacity="${dim ? .25 : 1}" data-pick="${s.id}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="${r}" fill="${INK[s.group]}" fill-opacity=".82" stroke="#fff" stroke-width="2" data-tip="${esc(s.name)} · ${s.group} · ${s.stocks.length} stocks<br>3M gap ${sign(x)} pp · 4-week change ${sign(y)} pp"/><text x="${lx}" y="${ly}" text-anchor="${left ? 'end' : 'start'}" style="fill:#0f172a;font-weight:${on ? 700 : 500}">${esc(s.name)}</text></g>`;
     });
-    return card('Rotation map', 'Right of centre is beating the market over 3 months; above centre is doing better than 4 weeks ago. Select a sector to see its 8-week path.',
+    return card('Rotation map', 'Right of centre is beating the market over 3 months; above centre is doing better than 4 weeks ago. Bubble size shows how many stocks the index holds. Select a sector to see its 8-week path.',
       `<div class="sp-filters">${GROUPS.map(tag).join(' ')}${state.pick ? ' <button data-pick="">Clear selection</button>' : ''}</div><div class="sp-scroll"><div style="min-width:640px">${svg}</svg></div></div>`);
   }
 
@@ -110,25 +113,37 @@
     return `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;display:inline-block;vertical-align:middle" data-tip="${day(v[0][0])}: ${v[0][1]}% → ${day(v.at(-1)[0])}: ${v.at(-1)[1]}%"><line x1="0" x2="${w}" y1="${Y(50)}" y2="${Y(50)}" stroke="#e2e8f0"/><polyline fill="none" stroke="#1d4ed8" stroke-width="2" points="${v.map((p, i) => X(i) + ',' + Y(p[1])).join(' ')}"/></svg>`;
   }
 
+  // Green: most members taking part. Amber: split. Red: few.
+  function shade(v) {
+    if (!has(v)) return '';
+    const [rgb, a] = v >= 60 ? ['22,163,74', .14 + (v - 60) / 40 * .3] : v >= 40 ? ['245,158,11', .24] : ['220,38,38', .14 + (40 - v) / 40 * .3];
+    return `background:rgba(${rgb},${a.toFixed(2)})`;
+  }
+  const pctCell = v => `<td style="${shade(v)}">${has(v) ? v + '%' : '–'}</td>`;
+
   function breadth() {
     const rows = [...D.sectors].sort((a, b) => (b.breadth.a50 ?? -1) - (a.breadth.a50 ?? -1));
     return card('Breadth inside each sector', 'An index can rise on two or three heavyweights. These show how many members are actually taking part. The median column is the typical member, not the index.',
-      table('<th>Sector</th><th>Above 50-day avg</th><th class="l">6-month trend</th><th>Above 200-day avg</th><th>Beating mkt (3M)</th><th>Median stock 3M</th><th>Index 3M</th><th>Index minus median</th>',
+      '<div class="sp-filters"><span class="tag g-Leading">60% or more: broad</span><span class="tag g-Cooling">40 to 59%: split</span><span class="tag g-Lagging">below 40%: narrow</span></div>' + table('<th>Sector</th><th>Above 50-day avg</th><th class="l">6-month trend</th><th>Above 200-day avg</th><th>Beating mkt (3M)</th><th>Median stock 3M</th><th>Index 3M</th><th>Index minus median</th>',
         rows.map(s => { const b = s.breadth, d = has(b.median3m) && has(s.ret['3M']) ? s.ret['3M'] - b.median3m : null;
-          return `<tr><td>${name(s)} <small class="sp-note">${b.covered}</small></td><td>${meter(b.a50)}</td><td class="l">${spark(s.breadthHistory)}</td><td>${meter(b.a200)}</td><td>${meter(b.beat3m)}</td><td>${signed(b.median3m, '%', 1)}</td><td>${signed(s.ret['3M'], '%', 1)}</td><td>${sign(d, 1)} pp</td></tr>`; }).join('')));
+          return `<tr><td>${name(s)} <small class="sp-note">${b.covered}</small></td>${pctCell(b.a50)}<td class="l">${spark(s.breadthHistory)}</td>${pctCell(b.a200)}${pctCell(b.beat3m)}<td>${signed(b.median3m, '%', 1)}</td><td>${signed(s.ret['3M'], '%', 1)}</td><td>${sign(d, 1)} pp</td></tr>`; }).join('')));
   }
 
   function value() {
     const k = state.metric, rows = D.sectors.filter(s => s[k]).sort((a, b) => a[k].pct - b[k].pct);
     const jan = rows.find(s => s[k].startDate)?.[k].startDate;
+    // A high many times the median would flatten the whole bar, so cut the scale there.
+    const extreme = v => v.hi > v.median * 8;
     const bar = v => {
-      const at = x => Math.max(0, Math.min(100, (x - v.lo) / ((v.hi - v.lo) || 1) * 100));
-      return `<span class="sp-range" data-tip="5-year low ${v.lo}, median ${v.median}, high ${v.hi}. Shaded: middle 80% of days."><i style="left:${at(v.p10)}%;width:${at(v.p90) - at(v.p10)}%"></i><u style="left:${at(v.median)}%"></u><b style="left:calc(${at(v.now)}% - 1px)"></b></span>`;
+      const top = extreme(v) ? v.median * 3 : v.hi;
+      const at = x => Math.max(0, Math.min(100, (x - v.lo) / ((top - v.lo) || 1) * 100));
+      return `<span class="sp-end sp-lo">${v.lo.toFixed(1)}</span><span class="sp-range" data-tip="5-year low ${v.lo}, median ${v.median}, high ${v.hi}. Shaded: middle 80% of days."><i style="left:${at(v.p10)}%;width:${at(v.p90) - at(v.p10)}%"></i><u style="left:${at(v.median)}%"></u><b style="left:calc(${at(v.now)}% - 1px)"></b></span><span class="sp-end">${v.hi.toFixed(1)}${extreme(v) ? '*' : ''}</span>`;
     };
-    return card('Valuation against its own history', 'Cheapest first, by percentile: the share of days in the last 5 years (or since the index data begins) with a multiple at or below today’s. YTD change is in the multiple itself, so it reflects both price and reported earnings or book value.',
+    return card('Valuation against its own history', 'Cheapest first, by percentile: the share of days in the last 5 years (or since the index data begins) with a multiple at or below today’s. YTD change is in the multiple itself, so it reflects both price and reported earnings or book value. On each bar, the small numbers are that sector’s 5-year low and high, the dark marker is today, the thin line is the median and the shading covers the middle 80% of days.',
       `<div class="sp-filters"><button data-metric="pe" aria-pressed="${k === 'pe'}">P/E</button><button data-metric="pb" aria-pressed="${k === 'pb'}">P/B</button></div>` +
       table(`<th>Sector</th><th class="l">Group</th><th>${jan ? day(jan) : 'Start of year'}</th><th>Now</th><th>YTD change</th><th>Median</th><th>vs median</th><th class="l">5-year range</th><th>Percentile</th><th class="l">Data since</th>`,
-        rows.map(s => { const v = s[k]; return `<tr><td>${name(s)}</td><td class="l">${tag(s.group)}</td><td>${v.start ?? '–'}</td><td><b>${v.now}</b></td><td>${v.start ? sign((v.now / v.start - 1) * 100, 1) + '%' : '–'}</td><td>${v.median}</td><td>${sign((v.now / v.median - 1) * 100, 0)}%</td><td class="l">${bar(v)}</td><td>${v.pct}</td><td class="l">${day(v.since)}</td></tr>`; }).join('')));
+        rows.map(s => { const v = s[k]; return `<tr><td>${name(s)}</td><td class="l">${tag(s.group)}</td><td>${v.start ?? '–'}</td><td><b>${v.now}</b></td><td>${v.start ? sign((v.now / v.start - 1) * 100, 1) + '%' : '–'}</td><td>${v.median}</td><td>${sign((v.now / v.median - 1) * 100, 0)}%</td><td class="l">${bar(v)}</td><td>${v.pct}</td><td class="l">${day(v.since)}</td></tr>`; }).join('')) +
+      (rows.some(s => extreme(s[k])) ? '<p class="sp-note">* NSE published very high multiples for this sector in part of the period, which happens when index earnings are very small. Its bar is cut short of that high, and its median and percentile are less meaningful.</p>' : ''));
   }
 
   function history() {
@@ -141,11 +156,26 @@
     const r = D.record;
     const cell = x => x ? `<td>${signed(x.avg, ' pp')}</td><td>${signed(x.median, ' pp')}</td><td>${x.hit}%</td><td>${x.n}</td>` : '<td colspan="4">–</td>';
     const years = Object.keys(r.byYear).sort();
+    const takeaway = k => {
+      const span = k === 'f1' ? 'month' : '3 months', base = r.all[k].hit;
+      const diff = g => { const d = r.groups[g][k].hit - base; return d === 0 ? 'the same as' : `${Math.abs(d)} points ${d > 0 ? 'better than' : 'worse than'}`; };
+      const best = [...GROUPS].sort((a, b) => r.groups[b][k].hit - r.groups[a][k].hit)[0];
+      return `<div class="sp-take"><p><b>In one line:</b> picking any sector, of any label, beat the Nifty 500 over the next ${span} ${base}% of the time. Picking ${best === 'Emerging' ? 'an' : 'a'} <b>${best}</b> sector did so ${r.groups[best][k].hit}% of the time, ${diff(best)} that.</p>
+        <p>Against the same ${base}%: ${GROUPS.filter(g => g !== best).map(g => `${g} was ${r.groups[g][k].hit}% (${diff(g)} it)`).join(', ')}.</p></div>`;
+    };
+    const lead = years.filter(y => r.byYear[y].Leading);
+    const hi = [...lead].sort((a, b) => r.byYear[b].Leading.avg - r.byYear[a].Leading.avg)[0];
+    const eg = lead.includes('2025') ? '2025' : lead.at(-1);
+    const flips = GROUPS.filter(g => { const v = years.map(y => r.byYear[y][g]?.avg).filter(has); return v.some(x => x > 0) && v.some(x => x < 0); });
+    const explain = `<div class="sp-take"><p><b>How to read it.</b> Take Leading in ${eg}: ${sign(r.byYear[eg].Leading.avg)} means that sectors labelled Leading at a month-end in ${eg} finished, on average, ${Math.abs(r.byYear[eg].Leading.avg).toFixed(2)} percentage points ${r.byYear[eg].Leading.avg >= 0 ? 'ahead of' : 'behind'} the Nifty 500 over the following 3 months. If the Nifty 500 had returned 3%, such a sector returned about ${(3 + r.byYear[eg].Leading.avg).toFixed(1)}%.</p>
+      ${hi !== eg ? `<p>${hi} shows ${sign(r.byYear[hi].Leading.avg)}, so the same label was worth far more that year than the ${sign(r.byYear[eg].Leading.avg)} of ${eg}. The label did not carry a fixed edge.</p>` : ''}
+      <p><b>Colours:</b> green means the group finished ahead of the Nifty 500, red means behind. A deeper shade is a bigger gap (full strength at 8 points or more); near white is close to nil.</p>
+      <p><b>The essence:</b> ${flips.length ? `${flips.join(', ')} ${flips.length > 1 ? 'were' : 'was'} ahead in some years and behind in others. ` : ''}Treat a label as a description of what has happened, with at most a slight tilt for what follows. ${years[0]} and ${years.at(-1)} are part-years with fewer cases.</p></div>`;
     return card('What happened after each label', `Every month-end from ${day(r.first)} to ${day(r.last)}: the sector's group that day, then how far it finished ahead of (or behind) the Nifty 500. “Win rate” is how often it finished ahead.`,
-      ['f1', 'f3'].map(k => `<h3>Next ${k === 'f1' ? '1 month' : '3 months'}</h3>` + table('<th>Group at the time</th><th>Average gap</th><th>Median gap</th><th>Win rate</th><th>Cases</th>', GROUPS.map(g => `<tr><td>${tag(g)}</td>${cell(r.groups[g][k])}</tr>`).join(''))).join('') +
+      ['f1', 'f3'].map(k => `<h3>Next ${k === 'f1' ? '1 month' : '3 months'}</h3>` + table('<th>Group at the time</th><th>Average gap</th><th>Median gap</th><th>Win rate</th><th>Cases</th>', GROUPS.map(g => `<tr><td>${tag(g)}</td>${cell(r.groups[g][k])}</tr>`).join('') + `<tr><td><b>Any sector</b></td>${cell(r.all[k])}</tr>`) + takeaway(k)).join('') +
       '<h3>Does it hold every year? Average 3-month gap by the year of the signal</h3>' +
-      table('<th>Group at the time</th>' + years.map(y => `<th>${y}</th>`).join(''), GROUPS.map(g => `<tr><td>${tag(g)}</td>${years.map(y => { const x = r.byYear[y][g]; return x ? `<td style="${heat(x.avg, 8)}" data-tip="${x.n} cases, win rate ${x.hit}%">${sign(x.avg)}</td>` : '<td>–</td>'; }).join('')}</tr>`).join('')) +
-      '<p class="sp-note">Read a win rate near 50% as a coin flip. If a group’s average changes sign from year to year, it has not been a dependable signal. Past patterns need not repeat.</p>');
+      table('<th>Group at the time</th>' + years.map(y => `<th>${y}</th>`).join(''), GROUPS.map(g => `<tr><td>${tag(g)}</td>${years.map(y => { const x = r.byYear[y][g]; return x ? `<td style="${heat(x.avg, 8)}" data-tip="${x.n} cases, win rate ${x.hit}%">${sign(x.avg)}</td>` : '<td>–</td>'; }).join('')}</tr>`).join('')) + explain +
+      '<p class="sp-note">Gaps of a few points in win rate are within chance on a sample this small. Read a win rate near 50% as a coin flip. If a group’s average changes sign from year to year, it has not been a dependable signal. Past patterns need not repeat.</p>');
   }
 
   function compare() {
@@ -253,7 +283,7 @@
     if (!byId[state.a]) state.a = D.sectors[0].id;
     if (!byId[state.b]) state.b = D.sectors[1].id;
     $('[data-asof]').textContent = day(D.asOf);
-    $('#bench').innerHTML = `<b style="margin:0">Nifty 500 ${D.bench.level.toLocaleString('en-IN')}</b>` + ['1D', '1W', '1M', '3M', '1Y', '3Y'].map(p => `<span>${p}<b class="${cls(D.bench.ret[p])}">${sign(D.bench.ret[p])}%</b></span>`).join('');
+    $('#bench').innerHTML = [D.bench, D.bench50].map(b => `<div class="sp-index"><div class="sp-index-name"><b>${esc(b.name)}</b><span>${b.level.toLocaleString('en-IN')}</span></div>${[['1W', '1 week'], ['1M', '1 month'], ['3M', '3 months'], ['1Y', '1 year'], ['3Y', '3 years']].map(([p, label]) => `<div class="sp-box"><span>${label}</span><b class="${cls(b.ret[p])}">${sign(b.ret[p])}%</b></div>`).join('')}</div>`).join('') + '<p class="sp-note">Price returns; 3 years is the total change, not per year.</p>';
     fromHash();
     render();
   }).catch(() => { app.innerHTML = '<p class="sp-note">The data could not be loaded. Please refresh the page.</p>'; });
