@@ -1,0 +1,22 @@
+"""The sector indices on the page. `index` is the name in NSE's daily index file."""
+SECTORS = [
+    {"id": "capital-markets", "name": "Capital Markets", "index": "Nifty Capital Markets", "list": "ind_niftyCapitalMarkets_list"},
+    {"id": "private-bank", "name": "Private Bank", "index": "Nifty Private Bank", "list": "ind_nifty_privatebanklist"},
+    {"id": "pharma", "name": "Pharma", "index": "Nifty Pharma", "list": "ind_niftypharmalist"},
+    {"id": "healthcare", "name": "Healthcare", "index": "Nifty Healthcare Index", "list": "ind_niftyhealthcarelist"},
+    {"id": "bank", "name": "Bank", "index": "Nifty Bank", "list": "ind_niftybanklist"},
+    {"id": "it", "name": "IT", "index": "Nifty IT", "list": "ind_niftyitlist"},
+    {"id": "financial-services", "name": "Financial Services", "index": "Nifty Financial Services", "list": "ind_niftyfinancelist"},
+    {"id": "psu-bank", "name": "PSU Bank", "index": "Nifty PSU Bank", "list": "ind_niftypsubanklist"},
+    {"id": "realty", "name": "Realty", "index": "Nifty Realty", "list": "ind_niftyrealtylist"},
+    {"id": "auto", "name": "Auto", "index": "Nifty Auto", "list": "ind_niftyautolist"},
+    {"id": "fmcg", "name": "FMCG", "index": "Nifty FMCG", "list": "ind_niftyfmcglist"},
+    {"id": "defence", "name": "India Defence", "index": "Nifty India Defence", "list": "ind_niftyindiadefence_list"},
+    {"id": "oil-gas", "name": "Oil & Gas", "index": "Nifty Oil & Gas", "list": "ind_niftyoilgaslist"},
+    {"id": "chemicals", "name": "Chemicals", "index": "Nifty Chemicals", "list": "ind_niftyChemicals_list"},
+    {"id": "media", "name": "Media", "index": "Nifty Media", "list": "ind_niftymedialist"},
+    {"id": "consumer-durables", "name": "Consumer Durables", "index": "Nifty Consumer Durables", "list": "ind_niftyconsumerdurableslist"},
+    {"id": "energy", "name": "Energy", "index": "Nifty Energy", "list": "ind_niftyenergylist"},
+    {"id": "railways", "name": "Railways PSU", "index": "Nifty India Railways PSU", "list": "ind_niftyIndiaRailwaysPSU_list"},
+    {"id": "metal", "name": "Metal", "index": "Nifty Metal", "list": "ind_niftymetallist"},
+]

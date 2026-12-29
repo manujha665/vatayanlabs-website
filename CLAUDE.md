@@ -106,3 +106,18 @@ Every push deploys twice: `vatayan-labs`, which serves vatayanlabs.com, and
 `vatayanlabs`, which serves vatayanlabs.vercel.app. That is why each commit
 carries two Vercel checks. `vercel ls` from this directory shows only
 `vatayan-labs`, the one that matters.
+
+## Weekly refresh: /dashboards/sector-rotation/
+
+Run after Friday's close (or whenever Manu asks for the sector update):
+
+1. `python3 scripts/sector_pulse/fetch.py` — downloads only new NSE files into
+   `~/.cache/vatayan-nse` (first run on a new machine is ~150 MB).
+2. Refresh `dashboards/sector-rotation/stockscans.json` with the StockScans MCP:
+   `getSectorStrength(kind="index", limit=80)` for score, status and 1M change of
+   each sector in `scripts/sector_pulse/sectors.py`, and `getMarketBreadth()` for
+   the `market` block. Keep the same shape and set `asOf`. Without the MCP, leave
+   the file alone: a snapshot more than 10 days older than the prices is omitted.
+3. `python3 scripts/sector_pulse/build.py` — writes `data.json`. Read its output
+   for skipped sectors or low stock coverage.
+4. Preview, commit `data.json` and `stockscans.json`, then push when approved.

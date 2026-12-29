@@ -140,6 +140,9 @@ def card(path, kicker, headline, subtitle, url='vatayanlabs.com'):
     return path
 
 CARDS = [
+    ('og-sector-rotation.png', 'Weekly dashboard',
+     'Which sectors are leading, and how broadly',
+     'NSE sectors against the Nifty 500: rotation map, breadth, valuation against history, and what happened after each label.'),
     ('og-n-factor-2026-12-19.png', 'The N-Factor · Week to 19 December 2026',
      'What became new in Indian equities this week',
      'Seven lenses: earnings, margins, new highs, supply-demand, leaders, institutions and the market trend. Uptrend under pressure.'),
