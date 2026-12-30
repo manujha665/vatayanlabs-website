@@ -49,7 +49,7 @@ def months_back(d, m):
 def start_of(d, period):
     if period == "1W":
         return d - dt.timedelta(7)
-    return months_back(d, {"1M": 1, "3M": 3, "6M": 6, "1Y": 12, "3Y": 36}[period])
+    return months_back(d, {"1M": 1, "3M": 3, "6M": 6, "9M": 9, "1Y": 12, "3Y": 36}[period])
 
 
 class Series:
@@ -188,7 +188,7 @@ def load_stocks(symbols):
             for r in [first, *rows]:
                 if r[0] not in out or r[1] not in ("EQ", "BE", "BZ"):
                     continue
-                close = num(r[8])
+                close, qty = num(r[8]), num(r[10])
                 if not close:
                     continue
                 if r[0] in level:
@@ -199,7 +199,7 @@ def load_stocks(symbols):
                 else:
                     level[r[0]] = close
                 raw_last[r[0]] = close
-                out[r[0]][day] = (level[r[0]], close)
+                out[r[0]][day] = (level[r[0]], close, qty or 0)
     return days, {s: Series(p) for s, p in out.items() if p}, adjusted
 
 
@@ -222,11 +222,52 @@ def members(listname):
     return [(r["Symbol"].strip(), r["Company Name"].strip()) for r in csv.DictReader(path.open(encoding="utf-8-sig"))]
 
 
+def strength(s, d):
+    """Weighted price return, the latest quarter counting double."""
+    r = [s.ret(d, p) for p in ("3M", "6M", "9M", "1Y")]
+    return None if None in r else .4 * r[0] + .2 * sum(r[1:])
+
+
+def ratings(stocks, universe, d):
+    """RS rating 1-99: where a stock's weighted return ranks in the universe."""
+    score = {m: strength(stocks[m], d) for m in universe if m in stocks and stocks[m].days[-1] == d}
+    order = sorted(v for v in score.values() if v is not None)
+    return {m: max(1, min(99, round(100 * bisect.bisect_right(order, v) / len(order))))
+            for m, v in score.items() if v is not None}, len(order)
+
+
+def relative_volume(s, d, n=10):
+    """Latest session's shares traded over the average of the n sessions before it."""
+    i = s.at(d)
+    if i is None or i < n or s.days[i] != d:
+        return None
+    # restate share counts so a split inside the window does not look like a surge
+    vol = [qty * close / level for level, close, qty in s.val[i - n:i + 1]]
+    base = sum(vol[:-1]) / n
+    return vol[-1] / base if base else None
+
+
+def from_high(s, d):
+    i = s.at(d)
+    year = [v[0] for day_, v in zip(s.days, s.val) if d - dt.timedelta(365) < day_ <= d]
+    return None if i is None or len(year) < 200 else (s.val[i][0] / max(year) - 1) * 100
+
+
+def screens(rows, bench1m):
+    top = lambda pool, key: [r["s"] for r in sorted(pool, key=key, reverse=True)[:3]]
+    momentum = [r for r in rows if r["a50"] and r["a200"] and r["r1m"] is not None and r["r1m"] > bench1m
+                and r["high"] is not None and r["high"] >= -10]
+    return {"momentum": top(momentum, lambda r: r["r1m"]),
+            "rs": top([r for r in rows if (r["rs"] or 0) >= 80], lambda r: r["rs"]),
+            "volume": top([r for r in rows if (r["rvol"] or 0) >= 1.5], lambda r: r["rvol"])}
+
+
 def breadth(mem, stocks, bench, d):
     have = [(sym, name, stocks[sym]) for sym, name in mem if sym in stocks]
     rows = []
     for sym, name, s in have:
         rows.append({"s": sym, "n": name, "px": s.val[-1][1],
+                     "d1": r2(s.ret(d, "1D"), 1), "rvol": r2(relative_volume(s, d), 1), "high": r2(from_high(s, d), 1),
                      "r1m": r2(s.ret(d, "1M"), 1), "r3m": r2(s.ret(d, "3M"), 1), "r1y": r2(s.ret(d, "1Y"), 1),
                      "a50": above(s, d, 50), "a200": above(s, d, 200)})
     b3 = bench.ret(d, "3M")
@@ -249,7 +290,9 @@ def main():
 
     series, sectors = {}, []
     lists = {s["id"]: members(s["list"]) for s in SECTORS}
-    days, stocks, adjusted = load_stocks({sym for m in lists.values() for sym, _ in m})
+    universe = {sym for m in lists.values() for sym, _ in m} | {sym for sym, _ in members("ind_nifty500list")}
+    days, stocks, adjusted = load_stocks(universe)
+    rs, rated = ratings(stocks, universe, last)
     breadth_days = [w for w in weeks[-27:] if w >= days[0] + dt.timedelta(300)]
 
     for meta in SECTORS:
@@ -262,6 +305,7 @@ def main():
         series[sid] = s
         rows, br = breadth(lists[sid], stocks, bench, last)
         for row in rows:
+            row["rs"] = rs.get(row["s"])
             if row["s"] in adjusted:
                 row["adj"] = adjusted[row["s"]]
         hist = []
@@ -280,7 +324,7 @@ def main():
             "timeline": [group(s, bench, w) for w in weeks],
             "pe": valuation(s, 1), "pb": valuation(s, 2), "yield": s.val[-1][3],
             "weekly": [r2(s.close(w)) for w in weeks],
-            "breadth": br, "breadthHistory": hist, "stocks": rows, "trail": trail,
+            "breadth": br, "screens": screens(rows, bench.ret(last, "1M")), "breadthHistory": hist, "stocks": rows, "trail": trail,
         })
         if br["covered"] < br["count"] * .8:
             print("low stock coverage:", meta["name"], br["covered"], "of", br["count"])
@@ -299,7 +343,7 @@ def main():
                   "weekly": [bench.close(w) for w in weeks]},
         "bench50": {"name": "Nifty 50", "level": raw["Nifty 50"][last][0],
                     "ret": {p: r2(Series(raw["Nifty 50"]).ret(last, p)) for p in PERIODS}},
-        "sectors": sectors,
+        "sectors": sectors, "rsUniverse": rated,
         "record": track_record(series, bench, last),
         "stockscans": extra,
     }

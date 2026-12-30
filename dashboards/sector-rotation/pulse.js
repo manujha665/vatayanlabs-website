@@ -10,7 +10,7 @@
   const tag = g => g ? `<span class="tag g-${g}">${g}</span>` : '–';
   const GROUPS = ['Leading', 'Emerging', 'Cooling', 'Lagging'];
   const INK = {Leading: '#15803d', Emerging: '#1d4ed8', Cooling: '#b45309', Lagging: '#b91c1c'};
-  let D, byId, state = {tab: 'overview', filter: 'All', mode: 'vs', sort: '3M', dir: -1, a: 'it', b: 'pharma', pick: null, metric: 'pe', stockSort: 'r3m'};
+  let D, byId, state = {tab: 'overview', filter: 'All', period: '3M', side: 'top', mode: 'vs', sort: '3M', dir: -1, a: 'it', b: 'pharma', pick: null, metric: 'pe', stockSort: 'r3m'};
 
   const gap = (s, p) => has(s.ret[p]) && has(D.bench.ret[p]) ? s.ret[p] - D.bench.ret[p] : null;
   const name = s => `<button class="link" data-open="${s.id}">${esc(s.name)}</button>`;
@@ -19,38 +19,76 @@
   const meter = v => has(v) ? `<span class="sp-meter"><i style="width:${v}%"></i></span>${v}%` : '–';
   const list = a => a.length ? a.map(name).join(', ') : 'none';
 
+  const EXPLAIN = {Leading: 'Ahead of the Nifty 500 over 3 months and 1 year', Emerging: 'Ahead over 3 months only', Cooling: 'Ahead over 1 year only', Lagging: 'Behind or level over both'};
+
+  function screenLists(leaders) {
+    const line = (s, sym, key) => {
+      const x = s.stocks.find(r => r.s === sym);
+      const link = `<a href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener" title="${esc(x.n)}">${esc(sym)}</a>`;
+      const value = key === 'momentum' ? signed(x.r1m, '%', 1) + ' <small>1M</small>' : key === 'rs' ? `<b>${x.rs}</b> <small>RS</small>` : `<b>${x.rvol}×</b> <small>${signed(x.d1, '%', 1)} day</small>`;
+      return `<li>${link}<span>${value}</span></li>`;
+    };
+    const col = (s, key, title) => `<div><h4>${title}</h4>${s.screens[key].length ? `<ul class="sp-picks">${s.screens[key].map(m => line(s, m, key)).join('')}</ul>` : '<p class="sp-note">None qualifies.</p>'}</div>`;
+    return leaders.map(s => `<div class="sp-lead"><h3>${name(s)} <small>${signed(gap(s, '3M'), ' pp')} over 3 months · ${s.stocks.length} stocks</small></h3><div class="sp-cols">${col(s, 'momentum', 'High momentum')}${col(s, 'rs', 'High RS')}${col(s, 'volume', 'High relative volume')}</div></div>`).join('');
+  }
+
   function overview() {
-    const s = [...D.sectors].sort((a, b) => gap(b, '3M') - gap(a, '3M'));
+    const P = state.period, n = D.sectors.length, br = D.bench.ret[P];
+    const s = [...D.sectors].sort((a, b) => (gap(b, P) ?? -1e9) - (gap(a, P) ?? -1e9));
+    const top = s[0], low = [...s].sort((a, b) => a.ret[P] - b.ret[P])[0];
+    const ahead = s.filter(x => gap(x, P) > 0);
     const changed = s.filter(x => x.prevGroup && x.prevGroup !== x.group);
-    const ahead = s.filter(x => gap(x, '3M') > 0);
-    const narrow = ahead.filter(x => has(x.breadth.beat3m) && x.breadth.beat3m < 50);
-    const broad = ahead.filter(x => x.breadth.beat3m >= 70);
+    const ahead3 = D.sectors.filter(x => gap(x, '3M') > 0);
+    const narrow = ahead3.filter(x => has(x.breadth.beat3m) && x.breadth.beat3m < 50);
+    const broad = ahead3.filter(x => x.breadth.beat3m >= 70);
     const cheap = s.filter(x => x.pe && x.pe.pct <= 20), dear = s.filter(x => x.pe && x.pe.pct >= 80);
-    const m = D.stockscans.market;
-    const r = D.record.groups;
-    const gap50 = x => x.ret['3M'] - D.bench50.ret['3M'];
+    const m = D.stockscans.market, r = D.record.groups;
+    const ahead50 = s.filter(x => x.ret[P] > D.bench50.ret[P]);
+
+    const periods = `<div class="sp-periods" role="group" aria-label="Time frame">${['1D', '1W', '1M', '3M', '6M', '1Y'].map(p => `<button data-period="${p}" aria-pressed="${P === p}">${p}</button>`).join('')}</div>`;
+    const kpi = (label, value, sub, dark) => `<div class="sp-kpi${dark ? ' dark' : ''}"><span>${label}</span><b>${value}</b><small>${sub}</small></div>`;
+    const kpis = `<div class="sp-kpis">${kpi('Nifty 500', D.bench.level.toLocaleString('en-IN'), `${P} return · ${sign(br)}%`, true)}${kpi('Top sector', name(top), `${P} · ${signed(top.ret[P])}`)}${kpi('Outperformers', `${ahead.length} / ${n}`, `Ahead of the Nifty 500 · ${P}`)}${kpi('Lowest return', name(low), `${P} · ${signed(low.ret[P])}`)}</div>`;
+
+    const bars = state.side === 'top' ? s.slice(0, 7) : s.slice(-7).reverse();
+    const max = Math.max(...s.map(x => Math.abs(gap(x, P) ?? 0))) || 1;
+    const perf = `<section class="sp-card"><div class="sp-head"><h2>Relative performance</h2><div class="sp-periods"><button data-rank="top" aria-pressed="${state.side === 'top'}">Top 7</button><button data-rank="bottom" aria-pressed="${state.side === 'bottom'}">Bottom 7</button></div></div>
+      <p class="sp-sub">${P} return minus the Nifty 500's, in percentage points (pp)</p>
+      ${bars.map(x => { const g = gap(x, P), w = Math.abs(g) / max * 50; return `<div class="sp-bar">${name(x)}<span class="track"><i class="${g >= 0 ? 'up' : 'down'}" style="width:${w}%"></i></span><b class="${cls(g)}">${sign(g)}</b></div>`; }).join('')}
+      <p class="sp-example"><b>Reading the numbers:</b> ${esc(top.name)} returned ${sign(top.ret[P])}% over ${P}. The Nifty 500 returned ${sign(br)}%. The difference is ${sign(gap(top, P))} pp.</p></section>`;
+
+    const groups = `<section class="sp-card"><div class="sp-head"><h2>Sector rotation</h2><button class="link" data-go="map">See the map</button></div>
+      <p class="sp-sub">Each group compares 3-month and 1-year returns with the Nifty 500, whatever time frame is selected.</p>
+      ${GROUPS.map(g => { const list_ = D.sectors.filter(x => x.group === g); return `<button class="sp-group" data-filter="${g}" aria-pressed="${state.filter === g}"><span class="tag g-${g}">${g}</span><b>${list_.length}</b><span><strong>${EXPLAIN[g]}</strong><small>${list_.length ? esc(list_.slice(0, 2).map(x => x.name).join(', ')) + (list_.length > 2 ? ` + ${list_.length - 2} more` : '') : 'None'}</small></span></button>`; }).join('')}
+      <p class="sp-note"><button class="link" data-filter="Changed">${changed.length} changed groups since ${day(D.monthAgo)}</button> · Select a group to filter the table below.</p></section>`;
+
     const read = [
-      `<b>${ahead.length} of ${s.length}</b> sectors beat the Nifty 500 over 3 months. Strongest: ${name(s[0])} (${signed(gap(s[0], '3M'), ' pp')}). Weakest: ${name(s[s.length - 1])} (${signed(gap(s[s.length - 1], '3M'), ' pp')}).`,
-      `<b>${s.filter(x => gap50(x) > 0).length} of ${s.length}</b> sectors beat the Nifty 50 over 3 months. The Nifty 50 returned ${signed(D.bench50.ret['3M'])} against ${signed(D.bench.ret['3M'])} for the Nifty 500. Groups and gaps on this page are measured against the Nifty 500.`,
-      `<b>Broad leadership</b> (ahead of the market, with at least 7 in 10 members also ahead): ${list(broad)}.`,
-      `<b>Narrow leadership</b> (ahead of the market, but most members are not): ${list(narrow)}.`,
+      `<b>${ahead.length} of ${n}</b> sectors beat the Nifty 500 over ${P}. Strongest: ${name(top)} (${signed(gap(top, P), ' pp')}). Weakest: ${name(s[n - 1])} (${signed(gap(s[n - 1], P), ' pp')}).`,
+      `<b>${ahead50.length} of ${n}</b> sectors beat the Nifty 50 over ${P}. The Nifty 50 returned ${signed(D.bench50.ret[P])} against ${signed(br)} for the Nifty 500.`,
+      `<b>Broad leadership</b> (ahead over 3 months, with at least 7 in 10 members also ahead): ${list(broad)}.`,
+      `<b>Narrow leadership</b> (ahead over 3 months, but most members are not): ${list(narrow)}.`,
       `<b>Cheap against own 5 years</b> (P/E in bottom fifth): ${list(cheap)}. <b>Expensive</b> (top fifth): ${list(dear)}.`,
     ];
     if (m) read.push(`<b>The wider market:</b> ${m.a200}% of ${m.stocks.toLocaleString('en-IN')} stocks are above their 200-day average, against ${m.a200Month}% a month earlier (StockScans).`);
-    if (r.Leading.f3) read.push(`<b>Don't chase the label:</b> since ${day(D.record.first)}, a “Leading” sector went on to beat the Nifty 500 over the next 3 months ${r.Leading.f3.hit}% of the time (average ${signed(r.Leading.f3.avg, ' pp')}). <button class="link" data-go="record">See the track record</button>.`);
+    if (r.Leading.f3) read.push(`<b>Don't chase the label:</b> since ${day(D.record.first)}, a “Leading” sector went on to beat the Nifty 500 over the next 3 months ${r.Leading.f3.hit}% of the time. <button class="link" data-go="record">See the track record</button>.`);
+
     const rows = s.filter(x => state.filter === 'All' || (state.filter === 'Changed' ? changed.includes(x) : x.group === state.filter));
     const chips = ['All', 'Changed', ...GROUPS].map(f => {
-      const n = f === 'All' ? s.length : f === 'Changed' ? changed.length : s.filter(x => x.group === f).length;
-      return `<button data-filter="${f}" aria-pressed="${state.filter === f}">${f} ${n}</button>`;
+      const count = f === 'All' ? n : f === 'Changed' ? changed.length : s.filter(x => x.group === f).length;
+      return `<button data-filter="${f}" aria-pressed="${state.filter === f}">${f} ${count}</button>`;
     }).join('');
-    return card('The read', '', `<ul class="sp-read">${read.map(t => `<li>${t}</li>`).join('')}</ul>`)
+    const leaders = D.sectors.filter(x => x.group === 'Leading').sort((a, b) => gap(b, '3M') - gap(a, '3M'));
+
+    return `<div class="sp-toolbar"><span>Time frame</span>${periods}</div>` + kpis + `<div class="sp-two sp-wide">${perf}${groups}</div>`
+      + card('The read', '', `<ul class="sp-read">${read.map(t => `<li>${t}</li>`).join('')}</ul>`)
       + card('What changed group', `Compared with ${day(D.monthAgo)}.`, changed.length
         ? table('<th>Sector</th><th class="l">Then</th><th class="l">Now</th><th>3M vs market</th>', changed.map(x => `<tr><td>${name(x)}</td><td class="l">${tag(x.prevGroup)}</td><td class="l">${tag(x.group)}</td><td>${signed(gap(x, '3M'), ' pp')}</td></tr>`).join(''))
         : '<p class="sp-note">No sector changed group.</p>')
-      + card('All sectors', 'Ranked by the 3-month gap to the Nifty 500. Select a name for its stocks.', `<div class="sp-filters">${chips}</div>` + table(
-        '<th>Sector</th><th class="l">Group</th><th>1M vs mkt</th><th>3M vs mkt</th><th>1Y vs mkt</th><th>Stocks beating mkt (3M)</th><th>P/E percentile</th>' + (D.stockscans.strength ? '<th>StockScans score</th>' : ''),
+      + card('Inside the leading sectors', `Up to three members per list, as of ${day(D.asOf)}. A mechanical screen for further reading, not a recommendation.`,
+        `<ul class="sp-rules"><li><b>High momentum:</b> above the 50 and 200-day averages, within 10% of the 52-week high, beating the Nifty 500 over 1 month. Ranked by 1-month return.</li><li><b>High RS:</b> relative strength rating of 80 or more. The rating ranks 3, 6, 9 and 12-month price returns (latest 3 months counted double) from 1 to 99 among ${D.rsUniverse} stocks: the Nifty 500 and sector index members.</li><li><b>High relative volume:</b> shares traded on ${day(D.asOf)} at least 1.5 times the average of the previous 10 sessions. The day's price change shows whether that volume came on a rise or a fall.</li></ul>` + screenLists(leaders))
+      + card('All sectors', `Ranked by the ${P} gap to the Nifty 500. Select a name for its stocks.`, `<div class="sp-filters" id="all-sectors">${chips}</div>` + table(
+        `<th>Sector</th><th class="l">Group</th><th>${P} return</th><th>${P} vs mkt</th><th>Stocks beating mkt (3M)</th><th>P/E percentile</th>` + (D.stockscans.strength ? '<th>StockScans score</th>' : ''),
         rows.map(x => { const k = D.stockscans.strength && D.stockscans.strength[x.id];
-          return `<tr><td>${name(x)}</td><td class="l">${tag(x.group)}</td><td>${signed(gap(x, '1M'), ' pp')}</td><td>${signed(gap(x, '3M'), ' pp')}</td><td>${signed(gap(x, '1Y'), ' pp')}</td><td>${meter(x.breadth.beat3m)}</td><td>${x.pe ? x.pe.pct : '–'}</td>${D.stockscans.strength ? `<td title="${k ? k.status : ''}">${k ? k.score.toFixed(1) : '–'}</td>` : ''}</tr>`; }).join('')));
+          return `<tr><td>${name(x)}</td><td class="l">${tag(x.group)}</td><td>${signed(x.ret[P])}</td><td>${signed(gap(x, P), ' pp')}</td><td>${meter(x.breadth.beat3m)}</td><td>${x.pe ? x.pe.pct : '–'}</td>${D.stockscans.strength ? `<td title="${k ? k.status : ''}">${k ? k.score.toFixed(1) : '–'}</td>` : ''}</tr>`; }).join('')));
   }
 
   function map() {
@@ -206,8 +244,8 @@
     return `<div class="sp-filters"><select data-drill aria-label="Sector">${D.sectors.map(x => `<option value="${x.id}"${x.id === s.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` +
       `<div class="sp-tiles">${tile('Group', tag(s.group), 'was ' + (s.prevGroup || '–') + ' on ' + day(D.monthAgo))}${tile('3M vs Nifty 500', signed(gap(s, '3M'), ' pp'), 'index return ' + sign(s.ret['3M']) + '%')}${tile('Members beating market', (s.breadth.beat3m ?? '–') + '%', 'over 3 months')}${tile('P/E', s.pe ? s.pe.now : '–', s.pe ? s.pe.pct + 'th percentile, median ' + s.pe.median : 'not enough history')}${st ? tile('StockScans strength', st.score.toFixed(1), st.status + ', ' + sign(st.chg1m, 1) + ' in 1M') : ''}</div>` +
       card(`${esc(s.name)}: ${s.stocks.length} stocks`, `Members of ${esc(s.index)} as of the latest NSE list. Nifty 500 returned ${sign(b3)}% over 3 months.`,
-        table(`<th><button data-stock="s">Stock${k === 's' ? ' ▼' : ''}</button></th><th>Price ₹</th>${col('r1m', '1M %')}${col('r3m', '3M %')}${col('r1y', '1Y %')}<th>3M vs market</th><th>50-day avg</th><th>200-day avg</th>`,
-          rows.map(x => `<tr><td title="${esc(x.n)}"><a href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(x.s)}" target="_blank" rel="noopener">${esc(x.s)}</a>${x.adj ? `<sup data-tip="Adjusted for a split, bonus or demerger on ${x.adj.map(day).join(', ')}">adj</sup>` : ''}</td><td>${x.px.toLocaleString('en-IN')}</td><td>${signed(x.r1m, '', 1)}</td><td>${signed(x.r3m, '', 1)}</td><td>${signed(x.r1y, '', 1)}</td><td>${signed(has(x.r3m) ? x.r3m - b3 : null, ' pp', 1)}</td><td>${yn(x.a50)}</td><td>${yn(x.a200)}</td></tr>`).join('')));
+        table(`<th><button data-stock="s">Stock${k === 's' ? ' ▼' : ''}</button></th><th>Price ₹</th>${col('r1m', '1M %')}${col('r3m', '3M %')}${col('r1y', '1Y %')}<th>3M vs market</th>${col('rs', 'RS')}${col('rvol', 'Rel. volume')}<th>50-day avg</th><th>200-day avg</th>`,
+          rows.map(x => `<tr><td title="${esc(x.n)}"><a href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(x.s)}" target="_blank" rel="noopener">${esc(x.s)}</a>${x.adj ? `<sup data-tip="Adjusted for a split, bonus or demerger on ${x.adj.map(day).join(', ')}">adj</sup>` : ''}</td><td>${x.px.toLocaleString('en-IN')}</td><td>${signed(x.r1m, '', 1)}</td><td>${signed(x.r3m, '', 1)}</td><td>${signed(x.r1y, '', 1)}</td><td>${signed(has(x.r3m) ? x.r3m - b3 : null, ' pp', 1)}</td><td>${x.rs ?? '–'}</td><td>${has(x.rvol) ? x.rvol + '×' : '–'}</td><td>${yn(x.a50)}</td><td>${yn(x.a200)}</td></tr>`).join('')));
   }
 
   const VIEWS = {overview, map, returns, breadth, value, history, record, compare, sector};
@@ -253,7 +291,9 @@
     if (d.go) return go(d.go);
     if ('csv' in d) return csv();
     if ('pick' in d) state.pick = d.pick && d.pick !== state.pick ? d.pick : null;
-    else if (d.filter) state.filter = d.filter;
+    else if (d.filter) state.filter = state.filter === d.filter && d.filter !== 'All' ? 'All' : d.filter;
+    else if (d.period) state.period = d.period;
+    else if (d.rank) state.side = d.rank;
     else if (d.mode) state.mode = d.mode;
     else if (d.metric) state.metric = d.metric;
     else if (d.stock) state.stockSort = d.stock;
