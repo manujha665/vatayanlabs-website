@@ -253,22 +253,13 @@ def from_high(s, d):
     return None if i is None or len(year) < 200 else (s.val[i][0] / max(year) - 1) * 100
 
 
-def screens(rows, bench1m):
-    top = lambda pool, key: [r["s"] for r in sorted(pool, key=key, reverse=True)[:3]]
-    momentum = [r for r in rows if r["a50"] and r["a200"] and r["r1m"] is not None and r["r1m"] > bench1m
-                and r["high"] is not None and r["high"] >= -10]
-    return {"momentum": top(momentum, lambda r: r["r1m"]),
-            "rs": top([r for r in rows if (r["rs"] or 0) >= 80], lambda r: r["rs"]),
-            "volume": top([r for r in rows if (r["rvol"] or 0) >= 1.5], lambda r: r["rvol"])}
-
-
 def breadth(mem, stocks, bench, d):
     have = [(sym, name, stocks[sym]) for sym, name in mem if sym in stocks]
     rows = []
     for sym, name, s in have:
         rows.append({"s": sym, "n": name, "px": s.val[-1][1],
                      "d1": r2(s.ret(d, "1D"), 1), "rvol": r2(relative_volume(s, d), 1), "high": r2(from_high(s, d), 1),
-                     "r1m": r2(s.ret(d, "1M"), 1), "r3m": r2(s.ret(d, "3M"), 1), "r1y": r2(s.ret(d, "1Y"), 1),
+                     "r1w": r2(s.ret(d, "1W"), 1), "r6m": r2(s.ret(d, "6M"), 1), "r1m": r2(s.ret(d, "1M"), 1), "r3m": r2(s.ret(d, "3M"), 1), "r1y": r2(s.ret(d, "1Y"), 1),
                      "a50": above(s, d, 50), "a200": above(s, d, 200)})
     b3 = bench.ret(d, "3M")
     q = [r["r3m"] for r in rows if r["r3m"] is not None]
@@ -324,7 +315,7 @@ def main():
             "timeline": [group(s, bench, w) for w in weeks],
             "pe": valuation(s, 1), "pb": valuation(s, 2), "yield": s.val[-1][3],
             "weekly": [r2(s.close(w)) for w in weeks],
-            "breadth": br, "screens": screens(rows, bench.ret(last, "1M")), "breadthHistory": hist, "stocks": rows, "trail": trail,
+            "breadth": br, "breadthHistory": hist, "stocks": rows, "trail": trail,
         })
         if br["covered"] < br["count"] * .8:
             print("low stock coverage:", meta["name"], br["covered"], "of", br["count"])

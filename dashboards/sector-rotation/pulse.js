@@ -10,26 +10,65 @@
   const tag = g => g ? `<span class="tag g-${g}">${g}</span>` : '–';
   const GROUPS = ['Leading', 'Emerging', 'Cooling', 'Lagging'];
   const INK = {Leading: '#15803d', Emerging: '#1d4ed8', Cooling: '#b45309', Lagging: '#b91c1c'};
-  let D, byId, state = {tab: 'overview', filter: 'All', period: '3M', side: 'top', mode: 'vs', sort: '3M', dir: -1, a: 'it', b: 'pharma', pick: null, metric: 'pe', stockSort: 'r3m'};
+  let D, byId, state = {tab: 'overview', filter: 'All', period: '3M', side: 'top', mode: 'vs', sort: '3M', dir: -1, a: 'it', b: 'pharma', pick: null, metric: 'pe', stockSort: 'r3m', mapGroup: 'All', stockPeriod: '3M', sec: 'All', sig: 'any', pickSort: 'score', more: false};
 
   const gap = (s, p) => has(s.ret[p]) && has(D.bench.ret[p]) ? s.ret[p] - D.bench.ret[p] : null;
   const name = s => `<button class="link" data-open="${s.id}">${esc(s.name)}</button>`;
   const card = (title, sub, body) => `<section class="sp-card"><h2>${title}</h2>${sub ? `<p class="sp-sub">${sub}</p>` : ''}${body}</section>`;
-  const table = (head, rows) => `<div class="sp-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const table = (head, rows, cl = '') => `<div class="sp-scroll"><table class="${cl}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
   const meter = v => has(v) ? `<span class="sp-meter"><i style="width:${v}%"></i></span>${v}%` : '–';
   const list = a => a.length ? a.map(name).join(', ') : 'none';
 
   const EXPLAIN = {Leading: 'Ahead of the Nifty 500 over 3 months and 1 year', Emerging: 'Ahead over 3 months only', Cooling: 'Ahead over 1 year only', Lagging: 'Behind or level over both'};
 
-  function screenLists(leaders) {
-    const line = (s, sym, key) => {
-      const x = s.stocks.find(r => r.s === sym);
-      const link = `<a href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener" title="${esc(x.n)}">${esc(sym)}</a>`;
-      const value = key === 'momentum' ? signed(x.r1m, '%', 1) + ' <small>1M</small>' : key === 'rs' ? `<b>${x.rs}</b> <small>RS</small>` : `<b>${x.rvol}×</b> <small>${signed(x.d1, '%', 1)} day</small>`;
-      return `<li>${link}<span>${value}</span></li>`;
-    };
-    const col = (s, key, title) => `<div><h4>${title}</h4>${s.screens[key].length ? `<ul class="sp-picks">${s.screens[key].map(m => line(s, m, key)).join('')}</ul>` : '<p class="sp-note">None qualifies.</p>'}</div>`;
-    return leaders.map(s => `<div class="sp-lead"><h3>${name(s)} <small>${signed(gap(s, '3M'), ' pp')} over 3 months · ${s.stocks.length} stocks</small></h3><div class="sp-cols">${col(s, 'momentum', 'High momentum')}${col(s, 'rs', 'High RS')}${col(s, 'volume', 'High relative volume')}</div></div>`).join('');
+  const STOCK_KEY = {'1W': 'r1w', '1M': 'r1m', '3M': 'r3m', '6M': 'r6m', '1Y': 'r1y'};
+  const SIGNALS = {momentum: ['Momentum', 'High momentum'], rs: ['RS', 'High RS'], volume: ['Volume', 'High relative volume']};
+  const nse = x => `<a href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(x.s)}" target="_blank" rel="noopener">${esc(x.s)}</a>`;
+
+  function leadingStocks() {
+    const P = state.stockPeriod, key = STOCK_KEY[P], bench = D.bench.ret[P];
+    const leaders = D.sectors.filter(s => gap(s, P) > 0).sort((a, b) => gap(b, P) - gap(a, P));
+    if (!leaders.some(s => s.id === state.sec)) state.sec = 'All';
+    const found = new Map();
+    for (const sec of leaders.filter(s => state.sec === 'All' || s.id === state.sec)) {
+      for (const x of sec.stocks) {
+        if (!found.has(x.s)) {
+          const hit = [];
+          if (x.a50 && x.a200 && has(x[key]) && x[key] > bench && has(x.high) && x.high >= -10) hit.push('momentum');
+          if (x.rs >= 80) hit.push('rs');
+          if (x.rvol >= 1.5) hit.push('volume');
+          found.set(x.s, {...x, ret: x[key], vs: has(x[key]) ? x[key] - bench : null, hit, sectors: []});
+        }
+        found.get(x.s).sectors.push(sec);
+      }
+    }
+    const all = [...found.values()].filter(x => x.hit.length);
+    const rows = all.filter(x => state.sig === 'any' || x.hit.includes(state.sig));
+    const sortKey = state.pickSort;
+    const value = x => sortKey === 'score' ? x.hit.length * 1000 + (x.rs ?? 0) : x[sortKey] ?? -1e9;
+    rows.sort((a, b) => sortKey === 's' ? a.s.localeCompare(b.s) : value(b) - value(a));
+    const shown = state.more ? rows : rows.slice(0, 25);
+
+    const chip = (attr, id, label, on) => `<button data-${attr}="${id}" aria-pressed="${on}">${label}</button>`;
+    const controls = `<section class="sp-card sp-controls">
+      <div class="sp-row"><span>Time frame</span><div class="sp-periods">${Object.keys(STOCK_KEY).map(p => chip('tf', p, p, P === p)).join('')}</div></div>
+      <div class="sp-row"><span>Leading sector</span><div class="sp-filters">${chip('sec', 'All', `All ${leaders.length}`, state.sec === 'All')}${leaders.map(s => chip('sec', s.id, `${esc(s.name)} <small class="${cls(gap(s, P))}">${sign(gap(s, P), 1)}</small>`, state.sec === s.id)).join('')}</div></div>
+      <div class="sp-row"><span>Screen</span><div class="sp-filters">${chip('sig', 'any', `Any <small>${all.length}</small>`, state.sig === 'any')}${Object.entries(SIGNALS).map(([k, v]) => chip('sig', k, `${v[1]} <small>${all.filter(x => x.hit.includes(k)).length}</small>`, state.sig === k)).join('')}</div></div>
+      <p class="sp-note">A sector is <b>leading</b> here if it beat the Nifty 500 (${signed(bench)}) over ${P}. The number on each sector is its gap in percentage points. This follows the time frame, so it can differ from the “Leading” group, which needs both 3 months and 1 year.</p></section>`;
+
+    const badges = x => Object.keys(SIGNALS).map(k => `<i class="sp-sig ${x.hit.includes(k) ? 'on-' + k : ''}" title="${SIGNALS[k][1]}: ${x.hit.includes(k) ? 'yes' : 'no'}">${SIGNALS[k][0]}</i>`).join('');
+    const multi = rows.filter(x => x.hit.length > 1).sort((a, b) => b.hit.length - a.hit.length || (b.rs ?? 0) - (a.rs ?? 0)).slice(0, 8);
+    const cards = multi.length ? card('Passing more than one screen', `The ${multi.length === 1 ? 'stock' : 'stocks'} with the most screens first, then by RS rating.`, `<div class="sp-picks-grid">${multi.map(x => `<div class="sp-pick"><div><b>${nse(x)}</b><strong class="${cls(x.ret)}">${sign(x.ret, 1)}%</strong></div><small>${esc(x.n)}</small><div><small>${esc(x.sectors[0].name)}</small><small>${P} return</small></div><p>${badges(x)}</p></div>`).join('')}</div>`) : '';
+
+    const col = (k, label, cl = '') => `<th class="${cl}"><button data-psort="${k}">${label}${sortKey === k ? (k === 's' ? ' ▲' : ' ▼') : ''}</button></th>`;
+    const body = shown.map(x => `<tr><td>${nse(x)}<small class="sp-co">${esc(x.n)}</small></td><td class="l">${x.sectors.slice(0, 2).map(name).join(', ')}${x.sectors.length > 2 ? ` +${x.sectors.length - 2}` : ''}</td><td class="l">${badges(x)}</td><td>${signed(x.ret, '%', 1)}</td><td>${signed(x.vs, ' pp', 1)}</td><td>${has(x.rs) ? `<span class="sp-meter sm"><i style="width:${x.rs}%"></i></span><b>${x.rs}</b>` : '–'}</td><td>${has(x.rvol) ? `<span class="${x.rvol >= 1.5 ? 'sp-hot' : ''}">${x.rvol}×</span>` : '–'}</td><td>${signed(x.d1, '%', 1)}</td><td>${has(x.high) ? x.high + '%' : '–'}</td></tr>`).join('');
+    const results = card(`${rows.length} ${rows.length === 1 ? 'stock' : 'stocks'}`, `Prices and volumes as of ${day(D.asOf)}. Select a column to sort. A mechanical screen for further reading, not a recommendation.`,
+      rows.length ? table(col('s', 'Stock') + '<th class="l">Sector</th>' + col('score', 'Screens', 'l') + col('ret', `${P} return`) + col('vs', 'vs Nifty 500') + col('rs', 'RS') + col('rvol', 'Rel. volume') + col('d1', 'Day') + col('high', 'From 52W high'), body, 'sp-compact')
+        + (rows.length > 25 ? `<p class="sp-filters"><button data-more>${state.more ? 'Show top 25' : `Show all ${rows.length}`}</button></p>` : '')
+        : '<p class="sp-note">No stock passes this screen for this selection.</p>');
+
+    const rules = card('What the screens mean', '', `<ul class="sp-rules"><li><b>High momentum:</b> above the 50 and 200-day averages, within 10% of the 52-week high, and beating the Nifty 500 over the selected time frame.</li><li><b>High RS:</b> relative strength rating of 80 or more. The rating ranks 3, 6, 9 and 12-month price returns (latest 3 months counted double) from 1 to 99 among ${D.rsUniverse} stocks: the Nifty 500 and sector index members. It does not change with the time frame.</li><li><b>High relative volume:</b> shares traded on ${day(D.asOf)} at least 1.5 times the average of the previous 10 sessions. Check the day's price change to see whether it came on a rise or a fall. It does not change with the time frame.</li></ul>`);
+    return controls + (leaders.length ? cards + results + rules : '<p class="sp-note">No sector beat the Nifty 500 over this time frame.</p>');
   }
 
   function overview() {
@@ -59,7 +98,7 @@
     const groups = `<section class="sp-card"><div class="sp-head"><h2>Sector rotation</h2><button class="link" data-go="map">See the map</button></div>
       <p class="sp-sub">Each group compares 3-month and 1-year returns with the Nifty 500, whatever time frame is selected.</p>
       ${GROUPS.map(g => { const list_ = D.sectors.filter(x => x.group === g); return `<button class="sp-group" data-filter="${g}" aria-pressed="${state.filter === g}"><span class="tag g-${g}">${g}</span><b>${list_.length}</b><span><strong>${EXPLAIN[g]}</strong><small>${list_.length ? esc(list_.slice(0, 2).map(x => x.name).join(', ')) + (list_.length > 2 ? ` + ${list_.length - 2} more` : '') : 'None'}</small></span></button>`; }).join('')}
-      <p class="sp-note"><button class="link" data-filter="Changed">${changed.length} changed groups since ${day(D.monthAgo)}</button> · Select a group to filter the table below.</p></section>`;
+      <p class="sp-note"><button class="link" data-filter="Changed">${changed.length} ${changed.length === 1 ? 'sector' : 'sectors'} changed group in the last month</button> · Select a group to filter the table below.</p></section>`;
 
     const read = [
       `<b>${ahead.length} of ${n}</b> sectors beat the Nifty 500 over ${P}. Strongest: ${name(top)} (${signed(gap(top, P), ' pp')}). Weakest: ${name(s[n - 1])} (${signed(gap(s[n - 1], P), ' pp')}).`,
@@ -74,17 +113,14 @@
     const rows = s.filter(x => state.filter === 'All' || (state.filter === 'Changed' ? changed.includes(x) : x.group === state.filter));
     const chips = ['All', 'Changed', ...GROUPS].map(f => {
       const count = f === 'All' ? n : f === 'Changed' ? changed.length : s.filter(x => x.group === f).length;
-      return `<button data-filter="${f}" aria-pressed="${state.filter === f}">${f} ${count}</button>`;
+      return `<button data-filter="${f}" aria-pressed="${state.filter === f}">${f === 'Changed' ? 'Changed in 1M' : f} ${count}</button>`;
     }).join('');
-    const leaders = D.sectors.filter(x => x.group === 'Leading').sort((a, b) => gap(b, '3M') - gap(a, '3M'));
 
     return `<div class="sp-toolbar"><span>Time frame</span>${periods}</div>` + kpis + `<div class="sp-two sp-wide">${perf}${groups}</div>`
       + card('The read', '', `<ul class="sp-read">${read.map(t => `<li>${t}</li>`).join('')}</ul>`)
-      + card('What changed group', `Compared with ${day(D.monthAgo)}.`, changed.length
-        ? table('<th>Sector</th><th class="l">Then</th><th class="l">Now</th><th>3M vs market</th>', changed.map(x => `<tr><td>${name(x)}</td><td class="l">${tag(x.prevGroup)}</td><td class="l">${tag(x.group)}</td><td>${signed(gap(x, '3M'), ' pp')}</td></tr>`).join(''))
+      + card('Group changes in the last 1 month', `Group on ${day(D.monthAgo)} compared with ${day(D.asOf)}.`, changed.length
+        ? table('<th>Sector</th><th class="l">1 month ago</th><th class="l">Now</th><th>3M vs market</th>', changed.map(x => `<tr><td>${name(x)}</td><td class="l">${tag(x.prevGroup)}</td><td class="l">${tag(x.group)}</td><td>${signed(gap(x, '3M'), ' pp')}</td></tr>`).join(''))
         : '<p class="sp-note">No sector changed group.</p>')
-      + card('Inside the leading sectors', `Up to three members per list, as of ${day(D.asOf)}. A mechanical screen for further reading, not a recommendation.`,
-        `<ul class="sp-rules"><li><b>High momentum:</b> above the 50 and 200-day averages, within 10% of the 52-week high, beating the Nifty 500 over 1 month. Ranked by 1-month return.</li><li><b>High RS:</b> relative strength rating of 80 or more. The rating ranks 3, 6, 9 and 12-month price returns (latest 3 months counted double) from 1 to 99 among ${D.rsUniverse} stocks: the Nifty 500 and sector index members.</li><li><b>High relative volume:</b> shares traded on ${day(D.asOf)} at least 1.5 times the average of the previous 10 sessions. The day's price change shows whether that volume came on a rise or a fall.</li></ul>` + screenLists(leaders))
       + card('All sectors', `Ranked by the ${P} gap to the Nifty 500. Select a name for its stocks.`, `<div class="sp-filters" id="all-sectors">${chips}</div>` + table(
         `<th>Sector</th><th class="l">Group</th><th>${P} return</th><th>${P} vs mkt</th><th>Stocks beating mkt (3M)</th><th>P/E percentile</th>` + (D.stockscans.strength ? '<th>StockScans score</th>' : ''),
         rows.map(x => { const k = D.stockscans.strength && D.stockscans.strength[x.id];
@@ -94,33 +130,36 @@
   function map() {
     const pts = D.sectors.filter(s => s.trail.length);
     const W = 900, H = 560, P = 40;
-    const xs = pts.flatMap(s => (state.pick === s.id ? s.trail : s.trail.slice(-1)).map(t => Math.abs(t[1])));
-    const ys = pts.flatMap(s => (state.pick === s.id ? s.trail : s.trail.slice(-1)).map(t => Math.abs(t[2])));
+    const shown = pts.filter(s => state.mapGroup === 'All' || s.group === state.mapGroup);
+    const scaled = shown.length ? shown : pts;
+    const xs = scaled.flatMap(s => (state.pick === s.id ? s.trail : s.trail.slice(-1)).map(t => Math.abs(t[1])));
+    const ys = scaled.flatMap(s => (state.pick === s.id ? s.trail : s.trail.slice(-1)).map(t => Math.abs(t[2])));
     const mx = Math.max(...xs) * 1.12, my = Math.max(...ys) * 1.12;
     const X = v => W / 2 + v / mx * (W / 2 - P), Y = v => H / 2 - v / my * (H / 2 - P);
     // Dots count as occupied space, so no label is drawn over a neighbour.
     const radius = s => 2.2 * Math.sqrt(s.stocks.length);
-    const placed = pts.map(s => { const r = radius(s); return {x: X(s.trail.at(-1)[1]) - r, y: Y(s.trail.at(-1)[2]) + 4, w: 2 * r}; });
+    const placed = shown.map(s => { const r = radius(s); return {x: X(s.trail.at(-1)[1]) - r, y: Y(s.trail.at(-1)[2]) + 4, w: 2 * r}; });
     let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sector rotation map">
       <line x1="${P}" x2="${W - P}" y1="${H / 2}" y2="${H / 2}" stroke="#cbd5e1"/><line y1="${P}" y2="${H - P}" x1="${W / 2}" x2="${W / 2}" stroke="#cbd5e1"/>
       <text x="${W - P}" y="${P - 14}" text-anchor="end">AHEAD AND GAINING</text><text x="${P}" y="${P - 14}">BEHIND BUT IMPROVING</text>
       <text x="${P}" y="${H - P + 22}">BEHIND AND SLIPPING</text><text x="${W - P}" y="${H - P + 22}" text-anchor="end">AHEAD BUT FADING</text>
       <text x="${W - P}" y="${H / 2 - 6}" text-anchor="end">3M gap +${mx.toFixed(0)} pp</text><text x="${W / 2 + 6}" y="${P + 4}">4-week change +${my.toFixed(0)} pp</text>`;
-    [...pts].sort((a, b) => b.trail.at(-1)[2] - a.trail.at(-1)[2]).forEach(s => {
+    [...shown].sort((a, b) => b.trail.at(-1)[2] - a.trail.at(-1)[2]).forEach(s => {
       const [, x, y] = s.trail.at(-1), on = state.pick === s.id, dim = state.pick && !on;
-      const px = X(x), py = Y(y), left = px > W * .72, r = radius(s);
-      let ly = py + 4;
-      const lx = left ? px - r - 3 : px + r + 3, w = s.name.length * 6.2, x0 = left ? lx - w : lx;
-      for (let i = 0; i < 16 && placed.some(p => Math.abs(p.y - ly) < 12 && x0 < p.x + p.w && p.x < x0 + w); i++) ly += 12;
-      placed.push({x: x0, y: ly, w});
+      const px = X(x), py = Y(y), r = radius(s), w = s.name.length * 6.2;
+      const sides = px > W * .72 ? [true, false] : [false, true];
+      const spots = [0, -12, 12, -24, 24, -36, 36, 48, 60].flatMap(dy => sides.map(left => ({left, ly: py + 4 + dy, lx: left ? px - r - 3 : px + r + 3})));
+      const free = c => { const x0 = c.left ? c.lx - w : c.lx; return x0 > 0 && x0 + w < W && !placed.some(p => Math.abs(p.y - c.ly) < 12 && x0 < p.x + p.w && p.x < x0 + w); };
+      const {left, lx, ly} = spots.find(free) || spots[0];
+      placed.push({x: left ? lx - w : lx, y: ly, w});
       // A label pushed away from its dot gets a leader line, so it cannot be misread.
-      if (ly - py > 6) svg += `<line x1="${px}" y1="${py + r + 1}" x2="${lx}" y2="${ly - 4}" stroke="#94a3b8" opacity="${dim ? .25 : 1}"/>`;
+      if (Math.abs(ly - py - 4) > 18) svg += `<line x1="${px}" y1="${py + r + 1}" x2="${lx}" y2="${ly - 4}" stroke="#94a3b8" opacity="${dim ? .25 : 1}"/>`;
       if (on) svg += `<polyline fill="none" stroke="${INK[s.group]}" stroke-width="2" points="${s.trail.map(t => X(t[1]) + ',' + Y(t[2])).join(' ')}"/>` +
         s.trail.slice(0, -1).map(t => `<circle cx="${X(t[1])}" cy="${Y(t[2])}" r="3" fill="${INK[s.group]}" data-tip="${day(t[0])}: gap ${sign(t[1])} pp, change ${sign(t[2])} pp"/>`).join('');
       svg += `<g opacity="${dim ? .25 : 1}" data-pick="${s.id}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="${r}" fill="${INK[s.group]}" fill-opacity=".82" stroke="#fff" stroke-width="2" data-tip="${esc(s.name)} · ${s.group} · ${s.stocks.length} stocks<br>3M gap ${sign(x)} pp · 4-week change ${sign(y)} pp"/><text x="${lx}" y="${ly}" text-anchor="${left ? 'end' : 'start'}" style="fill:#0f172a;font-weight:${on ? 700 : 500}">${esc(s.name)}</text></g>`;
     });
     return card('Rotation map', 'Right of centre is beating the market over 3 months; above centre is doing better than 4 weeks ago. Bubble size shows how many stocks the index holds. Select a sector to see its 8-week path.',
-      `<div class="sp-filters">${GROUPS.map(tag).join(' ')}${state.pick ? ' <button data-pick="">Clear selection</button>' : ''}</div><div class="sp-scroll"><div style="min-width:640px">${svg}</svg></div></div>`);
+      `<div class="sp-filters" role="group" aria-label="Show group">${['All', ...GROUPS].map(g => `<button class="${g === 'All' ? '' : 'g-' + g}" data-mg="${g}" aria-pressed="${state.mapGroup === g}">${g} ${g === 'All' ? pts.length : pts.filter(s => s.group === g).length}</button>`).join('')}${state.pick ? ' <button data-pick="">Clear selection</button>' : ''}</div><div class="sp-scroll"><div style="min-width:640px">${svg}</svg></div></div>` + (shown.length ? '' : `<p class="sp-note">No sector is ${state.mapGroup} at present.</p>`));
   }
 
   function heat(v, max) {
@@ -248,7 +287,7 @@
           rows.map(x => `<tr><td title="${esc(x.n)}"><a href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(x.s)}" target="_blank" rel="noopener">${esc(x.s)}</a>${x.adj ? `<sup data-tip="Adjusted for a split, bonus or demerger on ${x.adj.map(day).join(', ')}">adj</sup>` : ''}</td><td>${x.px.toLocaleString('en-IN')}</td><td>${signed(x.r1m, '', 1)}</td><td>${signed(x.r3m, '', 1)}</td><td>${signed(x.r1y, '', 1)}</td><td>${signed(has(x.r3m) ? x.r3m - b3 : null, ' pp', 1)}</td><td>${x.rs ?? '–'}</td><td>${has(x.rvol) ? x.rvol + '×' : '–'}</td><td>${yn(x.a50)}</td><td>${yn(x.a200)}</td></tr>`).join('')));
   }
 
-  const VIEWS = {overview, map, returns, breadth, value, history, record, compare, sector};
+  const VIEWS = {overview, map, returns, stocks: leadingStocks, breadth, value, history, record, compare, sector};
   function render() {
     hideTip();
     app.innerHTML = VIEWS[state.tab]();
@@ -292,6 +331,12 @@
     if ('csv' in d) return csv();
     if ('pick' in d) state.pick = d.pick && d.pick !== state.pick ? d.pick : null;
     else if (d.filter) state.filter = state.filter === d.filter && d.filter !== 'All' ? 'All' : d.filter;
+    else if (d.mg) { state.mapGroup = state.mapGroup === d.mg ? 'All' : d.mg; state.pick = null; }
+    else if (d.tf) { state.stockPeriod = d.tf; state.more = false; }
+    else if (d.sec) { state.sec = d.sec; state.more = false; }
+    else if (d.sig) { state.sig = d.sig; state.more = false; }
+    else if (d.psort) state.pickSort = d.psort;
+    else if ('more' in d) state.more = !state.more;
     else if (d.period) state.period = d.period;
     else if (d.rank) state.side = d.rank;
     else if (d.mode) state.mode = d.mode;
