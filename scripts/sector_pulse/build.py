@@ -105,7 +105,7 @@ def valuation(s, col):
         return None
     now, o = s.val[-1][col], sorted(hist)
     q = lambda f: o[int(f * (len(o) - 1))]
-    jan = s.at(dt.date(s.days[-1].year, 1, 1))
+    jan = s.at(dt.date(s.days[-1].year - 1, 12, 31))  # YTD base: last close of the previous year
     start = None if jan is None else s.val[jan][col]
     return {"start": start, "startDate": s.days[jan].isoformat() if start else None, "now": now, "median": r2(st.median(o)), "lo": o[0], "hi": o[-1], "p10": q(.1), "p90": q(.9),
             "pct": round(100 * bisect.bisect_right(o, now) / len(o)), "n": len(o),
